@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { AdminState, Decision, MembershipOut } from "../shared/api";
 import { formatWhen, post, useApi, useMe } from "./api";
 import { Gate } from "./common";
+import { PushSetting } from "./PushSetting";
 
 function who(m: MembershipOut) {
   return m.role === "coach" ? "Coach" : m.player_name;
@@ -80,6 +81,8 @@ export function AdminPage() {
                   </div>
                 )}
               </section>
+
+              <PushSetting />
 
               <section>
                 <h2>Admins</h2>

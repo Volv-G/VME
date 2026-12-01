@@ -80,6 +80,11 @@ Set `CLOUDFLARE_ACCOUNT_ID` if wrangler asks which account to use.
   same value as `token` in VME's `site.json`.
 - Secret `ADMIN_EMAILS`: comma-separated emails of the owners, admins who
   can't be removed on the site (others are made admins on `/admin`).
+- Secret `VAPID_PRIVATE_KEY`: a P-256 private key as a JWK, which signs
+  the join-request notifications admins turn on under `/admin` →
+  Notifications (server/push.ts). Make one and store it without seeing it:
+  `node -e "crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']).then(k=>crypto.subtle.exportKey('jwk',k.privateKey)).then(j=>process.stdout.write(JSON.stringify(j)))" | npx wrangler pages secret put VAPID_PRIVATE_KEY`.
+  A new key means every device has to turn notifications on again.
 - Access: the site's application allows **Everyone** (any signed-in
   email) - the site decides the rest. A second, **Bypass** application
   covers `courtside-vb.pages.dev/api/publish` (and everything under it)

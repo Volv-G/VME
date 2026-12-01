@@ -134,3 +134,13 @@ CREATE TABLE IF NOT EXISTS admins (
   added_at INTEGER NOT NULL,
   added_by TEXT NOT NULL
 );
+
+-- Browsers an admin asked to be notified on (server/push.ts): where the
+-- push service takes messages for it, and its keys to encrypt them with.
+CREATE TABLE IF NOT EXISTS push_subs (
+  endpoint TEXT PRIMARY KEY,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  email TEXT NOT NULL,              -- the admin who subscribed
+  created_at INTEGER NOT NULL
+);

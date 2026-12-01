@@ -95,6 +95,13 @@ export function TeamDashboardPage() {
           <div className="toolbar">
             <SitePublishButton />
             <StatsButton scope={{ team }} title={`${displayName(team)}: all matches`} />
+            <Link
+              className="button-like"
+              to={`/teams/${encodeURIComponent(team)}/settings`}
+              title="Team name, colour and logo (Roster), uploads, naming…"
+            >
+              ⚙ Settings
+            </Link>
             <Link to="/" className="muted">← All teams</Link>
           </div>
         </div>

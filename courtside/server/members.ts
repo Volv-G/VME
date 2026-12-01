@@ -6,6 +6,7 @@ import { addedAdmins, adminEmails, type Viewer } from "./access";
 import { getDoc, Names } from "./content";
 import { HttpError, sameSecret } from "./http";
 import { queueNotice } from "./notices";
+import { pushRequest } from "./push";
 
 const CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 
@@ -83,6 +84,7 @@ export async function requestJoin(env: Env, v: Viewer, code: string, req: JoinRe
         .bind(note, now, existing.id)
         .run();
       await queueNotice(env, "request", existing.id);
+      await pushRequest(env, existing.id);
       return { ...existing, status: "pending", note, requested_at: now, decided_at: null, decided_by: null };
     }
     return existing;
@@ -93,6 +95,7 @@ export async function requestJoin(env: Env, v: Viewer, code: string, req: JoinRe
     .bind(v.email, team.slug, req.role, number, note, now)
     .first<Membership>();
   await queueNotice(env, "request", row!.id);
+  await pushRequest(env, row!.id);
   return row!;
 }
 

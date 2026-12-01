@@ -19,6 +19,7 @@
  *   POST /api/admin/invite              a team's new invite link; the old one stops working
  *   POST /api/admin/members/<id>        approve / decline / remove
  *   POST /api/admin/admins              {email, admin: true|false}: make an approved person an admin, or not
+ *   GET  /api/push, POST /api/push/*    notifications on an admin's devices (server/push.ts)
  *
  * And for VME, with its bearer token instead of a sign-in:
  *
@@ -41,6 +42,7 @@ import { ackEdits, editPlayer, pendingEdits, playerInfo, type PlayerEdit } from 
 import { deleteVideo, listVideos, putVideo, serveVideo } from "../../server/videos";
 import { addReveals, listReveals } from "../../server/reveals";
 import { phoneRoute } from "../../server/phone";
+import { pushRoute } from "../../server/push";
 import { ackNotices, pendingNotices } from "../../server/notices";
 import { ackSchedule, pendingSchedule, queueScheduleEdit, type ScheduleEditIn } from "../../server/schedule";
 
@@ -219,6 +221,8 @@ async function route(ctx: EventContext<Env, string, Record<string, unknown>>): P
       return json({ ok: true });
     }
   }
+
+  if (parts[0] === "push") return pushRoute(path, request, env, v);
 
   if (parts[0] === "admin") {
     requireAdmin(v);

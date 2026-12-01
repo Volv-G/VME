@@ -8,6 +8,8 @@ export interface Env {
   PUBLISH_TOKEN?: string;
   /** Secret: comma-separated emails that may do everything. */
   ADMIN_EMAILS?: string;
+  /** Secret: the P-256 JWK that signs Web Push messages (server/push.ts). */
+  VAPID_PRIVATE_KEY?: string;
   /** "1" in .dev.vars for local development without Access. */
   DEV_NO_AUTH?: string;
   /** Who you are under DEV_NO_AUTH (default dev@local). */
