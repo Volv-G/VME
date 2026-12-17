@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "pages:dev": "wrangler pages dev",
     "deploy": "npm run build && wrangler pages deploy",
-    "db:schema": "wrangler d1 execute vme-site --remote --file=schema.sql"
+    "db:schema": "wrangler d1 execute vme-site --remote --file=schema.sql",
+    "test": "node --test src/*.test.ts"
   },
   "dependencies": {
     "jose": "^5.10.0",

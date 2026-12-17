@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ClubsDoc, LiveStream, ScheduleChange, TeamDoc, UpcomingMatch } from "../shared/docs";
 import { formatDate, formatTime, imageUrl, post, useApi } from "./api";
 import { Crest } from "./common";
+import { initialChoice, OTHER, tournamentToSend } from "./tournamentChoice";
 
 /**
  * What's coming up, and what's on now.
@@ -141,7 +142,9 @@ function describe(p: ScheduleChange): string {
 /** Add a match, or change / cancel `match`. */
 function ScheduleForm({ t, clubs, match, onDone }: { t: TeamDoc; clubs: Club[]; match?: UpcomingMatch; onDone: (changed: boolean) => void }) {
   const names = t.tournament_names ?? t.tournaments.map((x) => ({ slug: x.slug, name: x.name }));
-  const [tournament, setTournament] = useState(match?.tournament_name ?? t.tournaments[0]?.name ?? names[0]?.name ?? "");
+  // One of VME's tournaments, or Other and a name typed in.
+  const [choice, setChoice] = useState(() => initialChoice(names, t.tournaments[0]?.slug));
+  const [typed, setTyped] = useState("");
   const [date, setDate] = useState(match?.date ?? today());
   const [time, setTime] = useState(match?.time ?? "");
   const [opponent, setOpponent] = useState(match?.opponent ?? "");
@@ -178,24 +181,37 @@ function ScheduleForm({ t, clubs, match, onDone }: { t: TeamDoc; clubs: Club[]; 
     if (match) {
       void send({ action: "update", key: match.key, date, time: time || null, opponent: opponent.trim(), ...dress });
     } else {
-      // The folder name when the typed name is one VME already has.
-      const known = names.find((n) => n.name.toLowerCase() === tournament.trim().toLowerCase());
-      void send({ action: "add", tournament: known?.slug ?? tournament.trim(), date, time: time || null, opponent: opponent.trim(), ...dress });
+      const tournament = tournamentToSend(names, choice, typed);
+      if (!tournament) {
+        setError("Choose a tournament, or type one in.");
+        return;
+      }
+      void send({ action: "add", tournament, date, time: time || null, opponent: opponent.trim(), ...dress });
     }
   }
 
   return (
     <form className="form schedule-form" onSubmit={save}>
       {!match && (
-        <label>
-          Tournament
-          <input list="tournament-names" value={tournament} onChange={(e) => setTournament(e.target.value)} required />
-          <datalist id="tournament-names">
-            {names.map((n) => (
-              <option key={n.slug} value={n.name} />
-            ))}
-          </datalist>
-        </label>
+        <>
+          <label>
+            Tournament
+            <select className="select" value={choice} onChange={(e) => setChoice(e.target.value)}>
+              {names.map((n) => (
+                <option key={n.slug} value={n.slug}>
+                  {n.name}
+                </option>
+              ))}
+              <option value={OTHER}>{names.length ? "Other…" : "New tournament…"}</option>
+            </select>
+          </label>
+          {choice === OTHER && (
+            <label>
+              <span>Tournament name <span className="muted small">(VME adds it)</span></span>
+              <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="e.g. Spring Fling 2027" required autoFocus={names.length > 0} />
+            </label>
+          )}
+        </>
       )}
       {clubs.length > 0 && (
         <label>
