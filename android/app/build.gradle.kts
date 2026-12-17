@@ -92,4 +92,7 @@ dependencies {
     // its CameraUvcSource is the 28-line default this spike replaces, and
     // pulling it in would only add a second, worse path to the same place.
     implementation("com.github.pedroSG94.RootEncoder:library:2.7.5")
+
+    // JVM unit tests (src/test): build.cmd testDebugUnitTest
+    testImplementation(kit.junit)
 }

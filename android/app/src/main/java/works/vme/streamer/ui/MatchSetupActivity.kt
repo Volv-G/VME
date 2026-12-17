@@ -22,6 +22,7 @@ import works.vme.streamer.data.Roster
 import works.vme.streamer.data.Settings
 import works.vme.streamer.data.SiteClient
 import works.vme.streamer.data.Team
+import works.vme.streamer.data.TeamSelection
 import works.vme.streamer.data.TeamStore
 import works.vme.streamer.data.VmeClient
 import works.vme.streamer.data.VmeOrigin
@@ -118,7 +119,9 @@ class MatchSetupActivity : ComponentActivity() {
                 .show()
             return
         }
-        selectedTeam = teams.first()
+        // The team Home is showing, when it is one team.
+        val preferred = TeamSelection.preferred(teams.map { it.slug }, Settings.selectedTeam(this))
+        selectedTeam = teams.firstOrNull { it.slug == preferred } ?: teams.first()
         val root = buildUi()
         setContentView(root)
         root.applySystemBarInsets()

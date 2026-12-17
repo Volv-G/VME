@@ -29,6 +29,7 @@ import works.vme.streamer.data.ScheduleCache
 import works.vme.streamer.data.Settings
 import works.vme.streamer.data.SiteClient
 import works.vme.streamer.data.Team
+import works.vme.streamer.data.TeamSelection
 import works.vme.streamer.data.TeamStore
 import works.vme.streamer.data.VmeClient
 import works.vme.streamer.data.VmeOrigin
@@ -63,6 +64,12 @@ class HomeActivity : ComponentActivity() {
     private lateinit var serverHint: TextView
     private lateinit var teamStore: TeamStore
     private lateinit var matchStore: MatchStore
+    private lateinit var teamPicker: Button
+    private lateinit var teamsLabel: TextView
+
+    /** The team everything below the picker is for: a slug,
+     *  [TeamSelection.ALL], or null with no teams. See [refresh]. */
+    private var selected: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -141,6 +148,17 @@ class HomeActivity : ComponentActivity() {
         })
         root.addView(titleRow)
 
+        // The team everything below is for. Matches, the schedule and
+        // the team's settings follow it; New match starts on it.
+        teamPicker = Button(this).apply {
+            isAllCaps = false
+            textSize = 16f
+            setOnClickListener { pickTeam() }
+        }
+        root.addView(teamPicker, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = 12 })
+
         // Surfaced on Home rather than left for Import to discover,
         // because an unconfigured server makes both actions below
         // fail, and the fix is not on the screen they fail on.
@@ -190,7 +208,8 @@ class HomeActivity : ComponentActivity() {
             ).apply { weight = 2f }
         )
 
-        root.addView(sectionLabel("Teams"))
+        teamsLabel = sectionLabel("Teams")
+        root.addView(teamsLabel)
         emptyTeamsHint = TextView(this).apply {
             text = "No teams yet. Tap \"Import roster\" to fetch one from VME."
             setTextColor(Color.parseColor("#AAAAAA"))
@@ -213,12 +232,22 @@ class HomeActivity : ComponentActivity() {
 
     private fun refresh() {
         val teams = teamStore.list()
+        selected = TeamSelection.choose(teams.map { it.slug }, Settings.selectedTeam(this))
+        teamPicker.text = pickerLabel(teams)
+        teamPicker.visibility = if (teams.isEmpty()) View.GONE else View.VISIBLE
+
+        // One team chosen: just its row, which opens its settings.
+        val shownTeams = TeamSelection.filter(teams, selected) { it.slug }
+        teamsLabel.text = if (selected == TeamSelection.ALL) "Teams" else "Team settings"
         teamsContainer.removeAllViews()
         emptyTeamsHint.visibility = if (teams.isEmpty()) View.VISIBLE else View.GONE
-        teams.forEach { teamsContainer.addView(teamRow(it)) }
+        shownTeams.forEach { teamsContainer.addView(teamRow(it)) }
 
-        val matches = matchStore.list()
+        val matches = TeamSelection.filter(matchStore.list(), selected) { it.team }
         matchesContainer.removeAllViews()
+        emptyMatchesHint.text = if (selected == TeamSelection.ALL || teams.isEmpty())
+            "No matches yet. Tap \"New match\" to create one."
+        else "No matches for this team yet. Tap \"New match\" to create one."
         emptyMatchesHint.visibility = if (matches.isEmpty()) View.VISIBLE else View.GONE
         matches.forEach { matchesContainer.addView(matchRow(it)) }
 
@@ -229,6 +258,34 @@ class HomeActivity : ComponentActivity() {
         // The schedule is filtered by the teams on this phone, so it
         // is redrawn whenever they might have changed.
         renderUpcoming()
+    }
+
+    private fun teamName(team: Team) = team.roster.teamName.ifBlank { team.slug }
+
+    private fun pickerLabel(teams: List<Team>): String {
+        val name = when (val s = selected) {
+            null -> return ""
+            TeamSelection.ALL -> "All teams"
+            else -> teams.firstOrNull { it.slug == s }?.let { teamName(it) } ?: s
+        }
+        return "Team: $name  ▾"
+    }
+
+    /** Choose the team Home is for; remembered on this phone. */
+    private fun pickTeam() {
+        val teams = teamStore.list()
+        if (teams.isEmpty()) return
+        val slugs = teams.map { it.slug } + TeamSelection.ALL
+        val names = (teams.map { teamName(it) } + "All teams").toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Team")
+            .setSingleChoiceItems(names, slugs.indexOf(selected ?: "")) { d, which ->
+                Settings.setSelectedTeam(this, slugs[which])
+                d.dismiss()
+                refresh()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun teamRow(team: Team): View {
@@ -496,9 +553,10 @@ class HomeActivity : ComponentActivity() {
         val teams = teamStore.list()
         scheduleButton.isEnabled = access != null && teams.isNotEmpty()
 
+        val mine = TeamSelection.filter(teams, selected) { it.slug }
         val entries = if (sched == null) emptyList()
-            else upcomingEntries(sched, teams.map { it.slug }.toSet())
-        val strays = if (sched == null) emptyList() else strayLive(sched, entries, teams)
+            else upcomingEntries(sched, mine.map { it.slug }.toSet())
+        val strays = if (sched == null) emptyList() else strayLive(sched, entries, mine)
         upcomingContainer.removeAllViews()
         strays.forEach { upcomingContainer.addView(liveRow(it)) }
         val showTeam = entries.map { it.team }.distinct().size > 1
@@ -510,7 +568,8 @@ class HomeActivity : ComponentActivity() {
             sched == null -> "Loading the schedule..."
             err != null -> "Offline - showing the last schedule seen"
             entries.isEmpty() && strays.isEmpty() ->
-                "Nothing scheduled for your teams. Tap ＋ to add a match."
+                if (selected == TeamSelection.ALL) "Nothing scheduled for your teams. Tap ＋ to add a match."
+                else "Nothing scheduled for this team. Tap ＋ to add a match."
             else -> ""
         }
         upcomingHint.visibility = if (upcomingHint.text.isEmpty()) View.GONE else View.VISIBLE
@@ -826,7 +885,9 @@ class HomeActivity : ComponentActivity() {
         val sched = schedule
         val onSite = sched?.teams?.map { it.team }?.toSet().orEmpty()
 
+        val preferred = TeamSelection.preferred(teams.map { it.slug }, selected)
         var team: Team = existing?.let { e -> teams.firstOrNull { it.slug == e.team } }
+            ?: teams.firstOrNull { it.slug == preferred }
             ?: teams.firstOrNull { it.slug in onSite } ?: teams.first()
         var date = existing?.date ?: SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         var time: String? = existing?.time

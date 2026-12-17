@@ -49,6 +49,9 @@ object Settings {
     // Handed over by VME, never typed; see siteAccess().
     private const val KEY_SITE_URL = "site.url"
     private const val KEY_SITE_TOKEN = "site.token"
+    // Which team Home shows (see TeamSelection). A view choice, not a
+    // setting: it only decides what is listed and preselected.
+    private const val KEY_SELECTED_TEAM = "home.team"
 
     private fun prefs(ctx: Context) =
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -155,6 +158,16 @@ object Settings {
             .putString(KEY_SITE_URL, url.trim().trimEnd('/'))
             .putString(KEY_SITE_TOKEN, token)
             .apply()
+    }
+
+    /** The team Home shows: a slug, [TeamSelection.ALL], or null when
+     *  never chosen. Use [TeamSelection.choose] to resolve it against
+     *  the teams actually on the phone. */
+    fun selectedTeam(ctx: Context): String? =
+        prefs(ctx).getString(KEY_SELECTED_TEAM, null)?.takeIf { it.isNotBlank() }
+
+    fun setSelectedTeam(ctx: Context, slug: String) {
+        prefs(ctx).edit().putString(KEY_SELECTED_TEAM, slug).apply()
     }
 
     /** True once there is at least a URL to talk to. */
