@@ -1,16 +1,12 @@
 """The thumbnail the site shows for a scheduled match (publish/site.py).
 
-Runs against an empty, throwaway VME_DATA_DIR: nothing here reads or
-writes the real media tree, and no match folder needs to exist (logos
+Runs against the empty, throwaway VME_DATA_DIR of conftest.py: nothing
+here reads or writes the real media tree, and no match folder needs to exist (logos
 then resolve to none and the badges are drawn as initials).
 """
 
 import base64
 import io
-import os
-import tempfile
-
-os.environ["VME_DATA_DIR"] = tempfile.mkdtemp(prefix="vme-test-")
 
 from PIL import Image  # noqa: E402
 

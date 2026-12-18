@@ -168,12 +168,15 @@ def update(team: str, key: str, *, date: Optional[str], time: Optional[str], opp
     if new_date != where[1] or new_opponent != m.opponent:
         # Recreate rather than rename: the folder name carries the date
         # and the opponent, and create_match picks a free match number
-        # on the new day. The opponent's roster and badge come along
-        # when it is the same opponent.
+        # on the new day. The opponent's roster, colour and badge always
+        # come along - renamed or not, it is the same match, and an edit
+        # that only fixes the name ("NW Jrs." -> "NW Jrs. 15 Select Black")
+        # must not blank them. A club picked with it re-dresses it below.
         new_name, fresh = scanner.create_match(
-            team, where[0], new_date, new_opponent,
-            opponent_from=where if new_opponent == m.opponent else None,
+            team, where[0], new_date, new_opponent, opponent_from=where,
         )
+        if new_opponent != m.opponent and fresh.opponent_roster.team_name in ("", None, m.opponent):
+            fresh.opponent_roster.team_name = new_opponent
         fresh.start_time = normalize_time(time)
         new_where = (where[0], new_date, new_name)
         _dress(team, new_where, fresh, picked, color)
