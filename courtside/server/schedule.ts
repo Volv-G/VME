@@ -115,6 +115,24 @@ export interface LiveIn {
 }
 
 /** The phone saying a stream started, is still going, or stopped. */
+/** The phone's thumbnail of a live stream, in `images`. Not under
+ *  img/, which every VME publish replaces wholesale. */
+export const liveThumbKey = (team: string, id: string) => `live/${team}/${id}`;
+/** A phone match slug: also a path segment of the image key. */
+const LIVE_ID = /^[A-Za-z0-9._-]{1,200}$/;
+const MAX_THUMB = 300 * 1024;
+
+/** Store the phone's JPEG for a stream (body: the JPEG itself). */
+export async function putLiveThumb(env: Env, team: string, id: string, request: Request): Promise<void> {
+  if (!LIVE_ID.test(id)) throw new HttpError(400, "Which match?");
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.length > MAX_THUMB) throw new HttpError(413, "Thumbnail too large.");
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new HttpError(400, "A JPEG, please.");
+  await env.DB.prepare("INSERT OR REPLACE INTO images (key, mime, data, updated_at) VALUES (?, ?, ?, ?)")
+    .bind(liveThumbKey(team, id), "image/jpeg", bytes, Date.now())
+    .run();
+}
+
 export async function reportLive(env: Env, b: LiveIn): Promise<void> {
   const team = text(b.team, 120);
   const id = text(b.id, 200);
@@ -124,6 +142,8 @@ export async function reportLive(env: Env, b: LiveIn): Promise<void> {
     await env.DB.prepare("UPDATE live SET ended_at = ?, updated_at = ? WHERE team = ? AND id = ?")
       .bind(now, now, team, id)
       .run();
+    // Its thumbnail is only shown while it is on.
+    await env.DB.prepare("DELETE FROM images WHERE key = ?").bind(liveThumbKey(team, id)).run();
     return;
   }
   const url = text(b.url, 500);
@@ -146,10 +166,15 @@ export async function reportLive(env: Env, b: LiveIn): Promise<void> {
 /** Streams on now: one team's, or every team's. */
 export async function liveNow(env: Env, team?: string): Promise<LiveStream[]> {
   const since = Date.now() - STALE_MS;
-  const sql = `SELECT team, id, match_key, opponent, title, url, started_at FROM live
+  const sql = `SELECT team, id, match_key, opponent, title, url, started_at,
+                      EXISTS (SELECT 1 FROM images i WHERE i.key = 'live/' || live.team || '/' || live.id) AS has_thumb
+                 FROM live
                WHERE ended_at IS NULL AND updated_at > ?${team ? " AND team = ?" : ""} ORDER BY started_at`;
   const q = team ? env.DB.prepare(sql).bind(since, team) : env.DB.prepare(sql).bind(since);
-  return (await q.all<LiveStream>()).results;
+  return (await q.all<LiveStream & { has_thumb: number }>()).results.map(({ has_thumb, ...s }) => ({
+    ...s,
+    thumb: has_thumb ? liveThumbKey(s.team, s.id) : null,
+  }));
 }
 
 export interface PhoneScore {

@@ -57,6 +57,8 @@ export interface Video {
 export interface MatchSummary {
   /** `<tournament>/<date>/<match>`, the tail of the match doc's key. */
   key: string;
+  /** Still to come: its thumbnail (see UpcomingMatch.thumb). */
+  thumb?: string | null;
   date: string;
   /** Order on the day; null for the day's only match. */
   index: number | null;
@@ -92,6 +94,9 @@ export interface UpcomingMatch {
   opponent: string;
   opponent_logo?: string | null;
   opponent_color?: string | null;
+  /** Image key of the match's thumbnail, as VME renders it for the
+   *  stream: both teams' colours and badges, no score. */
+  thumb?: string | null;
 }
 
 /** The opponents' clubs and schools set up in VME, to pick from when
@@ -126,6 +131,8 @@ export interface LiveStream {
   title: string;
   url: string;
   started_at: number;
+  /** Image key of the phone's thumbnail for it, while it is on. */
+  thumb?: string | null;
 }
 
 export interface TeamDoc {

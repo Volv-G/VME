@@ -10,6 +10,7 @@
  *   GET  /api/publish/phone/schedule   every team's upcoming matches, pending changes, live streams
  *   POST /api/publish/phone/schedule   {team, action, key?, tournament?, date?, time?, opponent?}
  *   POST /api/publish/phone/live       {team, id, match_key?, opponent, title, url, live, score?}
+ *   PUT  /api/publish/phone/live-thumb/<team>/<id>   the stream's thumbnail (body: JPEG)
  *   POST /api/publish/phone/score      {team, id, match_key?, opponent, date, score}
  *   GET  /api/publish/phone/requests   join requests waiting for the admin (the phone notifies)
  */
@@ -18,7 +19,7 @@ import type { TeamDoc, TeamsDoc } from "../shared/docs";
 import { getDoc } from "./content";
 import { HttpError, json, readBody, sameSecret } from "./http";
 import { pendingRequests } from "./members";
-import { liveNow, pendingSchedule, queueScheduleEdit, reportLive, reportScore, type LiveIn, type ScheduleEditIn, type ScoreIn } from "./schedule";
+import { liveNow, pendingSchedule, putLiveThumb, queueScheduleEdit, reportLive, reportScore, type LiveIn, type ScheduleEditIn, type ScoreIn } from "./schedule";
 
 async function sha256Hex(s: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -82,6 +83,14 @@ export async function phoneRoute(path: string, request: Request, env: Env): Prom
     await reportLive(env, body);
     // A bad score must not undo the live announcement just stored.
     if (body.score) await reportScore(env, body).catch(() => undefined);
+    return json({ ok: true });
+  }
+
+  if (path.startsWith("publish/phone/live-thumb/") && method === "PUT") {
+    const [team, id, ...rest] = path.slice("publish/phone/live-thumb/".length).split("/");
+    if (rest.length || !team || !id) throw new HttpError(404, "Not found");
+    if (!(await teamSlugs(env)).includes(team)) throw new HttpError(400, "No such team on the site.");
+    await putLiveThumb(env, team, id, request);
     return json({ ok: true });
   }
 

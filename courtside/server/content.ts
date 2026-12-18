@@ -86,6 +86,8 @@ export async function readDoc(env: Env, v: Viewer, key: string): Promise<unknown
 export function canSeeImage(v: Viewer, key: string): boolean {
   if (/^club\/[a-z0-9-]+$/.test(key)) return true;
   const [kind, team, what] = key.split("/");
+  // A live stream's thumbnail from the phone (server/schedule.ts).
+  if (kind === "live") return !!team && canSeeTeam(v, team);
   if (kind !== "img" || !team) return false;
   return what === "logo" || canSeeTeam(v, team);
 }

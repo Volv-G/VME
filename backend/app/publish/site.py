@@ -51,6 +51,9 @@ logger = logging.getLogger(__name__)
 
 PHOTO_PX = 256
 LOGO_PX = 160
+# A scheduled match's thumbnail (see _match_thumb): half of YouTube's
+# 1280x720, plenty for a card on a phone.
+THUMB_SIZE = (640, 360)
 
 
 def _config_path() -> Path:
@@ -121,6 +124,39 @@ def _image(path: Optional[str | Path], px: int, *, crop: bool) -> Optional[dict]
         return {"mime": mime, "base64": base64.b64encode(buf.getvalue()).decode("ascii")}
     except Exception:
         logger.warning("site publish: could not read image %s", path, exc_info=True)
+        return None
+
+
+def _match_thumb(team: str, tournament: str, date: str, match: str, m: Match, roster: Roster) -> Optional[dict]:
+    """A scheduled match's thumbnail, as a publishable JPEG.
+
+    The same picture its stream and its upload get: render_job's
+    branding and caption drawn by render/thumbnail.py, flat (there is no
+    footage yet) and never with a score. None if anything fails - a
+    missing thumbnail must not stop a publish.
+    """
+    try:
+        from PIL import Image
+
+        from ..jobs.render_job import _branding, _thumbnail_caption
+        from ..render.thumbnail import ThumbnailSpec, build_thumbnail
+
+        home, away = _branding(team, tournament, date, match, m, roster)
+        img = build_thumbnail(ThumbnailSpec(
+            home_name=home.name,
+            away_name=away.name,
+            home_color=home.color,
+            away_color=away.color,
+            home_logo=home.logo_path,
+            away_logo=away.logo_path,
+            caption=_thumbnail_caption(team, tournament, date, match, m, roster),
+        ))
+        img = img.resize(THUMB_SIZE, Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, "JPEG", quality=82, optimize=True)
+        return {"mime": "image/jpeg", "base64": base64.b64encode(buf.getvalue()).decode("ascii")}
+    except Exception:
+        logger.warning("site publish: no thumbnail for %s/%s/%s/%s", team, tournament, date, match, exc_info=True)
         return None
 
 
@@ -319,9 +355,16 @@ def build(team: str, web: Optional["site_video.TeamCopies"] = None) -> tuple[dic
                 # show the score the phone kept (courtside/server/schedule.ts).
                 "scored": bool(m.events),
             }
+            upcoming = not s.played and s.date >= today
+            if upcoming:
+                # What the match will look like on YouTube, for its card.
+                summary["thumb"] = add_image(
+                    f"img/{team}/thumb/{key}", _match_thumb(team, d.name, s.date, s.name, m, roster)
+                )
             opponents[key] = {
                 "opponent_logo": summary["opponent_logo"],
                 "opponent_color": m.opponent_roster.team_color or None,
+                "thumb": summary.get("thumb"),
             }
             # Not played yet and still to come: listed under `upcoming`
             # instead (its doc still goes out, for a live link to land on).

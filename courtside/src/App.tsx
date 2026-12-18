@@ -222,7 +222,11 @@ function TeamPage() {
                 <InviteButton team={t.slug} teamName={t.name} />
               </div>
             </header>
-            <LiveBanner streams={t.live ?? []} teamName={t.name} />
+            <LiveBanner
+              streams={t.live ?? []}
+              teamName={t.name}
+              thumbFor={(s) => s.thumb ?? t.upcoming?.find((u) => u.key === s.match_key)?.thumb}
+            />
 
             <UpcomingSection t={t} onChanged={res.reload} />
 
@@ -415,7 +419,7 @@ function MatchPage() {
                 <Score m={m} />
               </Spoiler>
             </header>
-            <LiveBanner streams={m.live ? [m.live] : []} teamName={m.team_name} />
+            <LiveBanner streams={m.live ? [m.live] : []} teamName={m.team_name} thumbFor={(s) => s.thumb ?? m.thumb} />
             {main.length > 0 && (
               <section>
                 <div className="videos videos-wide">

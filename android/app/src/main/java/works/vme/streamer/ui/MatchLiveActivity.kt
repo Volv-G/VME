@@ -3797,12 +3797,34 @@ class MatchLiveActivity : ComponentActivity(), ConnectChecker {
                 awayLogo = logoFor(Side.Away),
             )
             val jpeg = StreamThumbnail.jpeg(bmp)
+            // Half size for the site's live banner: plenty, and a quarter
+            // of the bytes over the hall's uplink.
+            val siteJpeg = runCatching {
+                val small = android.graphics.Bitmap.createScaledBitmap(
+                    bmp, StreamThumbnail.W / 2, StreamThumbnail.H / 2, true,
+                )
+                StreamThumbnail.jpeg(small).also { small.recycle() }
+            }.getOrNull()
             bmp.recycle()
+            siteJpeg?.let { sendThumbnailToSite(it) }
             runOnUiThread { setStatus("uploading thumbnail") }
             YouTubeLive.setThumbnail(token, videoId, jpeg)
             runOnUiThread { log("live: thumbnail set (${jpeg.size / 1024} KB)") }
         }.onFailure {
             runOnUiThread { log("live: thumbnail failed - ${it.message}") }
+        }
+    }
+
+    /** The thumbnail on the site's live banner. Best effort, and never
+     *  in the way of the stream or of the YouTube thumbnail. */
+    private fun sendThumbnailToSite(jpeg: ByteArray) {
+        val access = Settings.siteAccess(this) ?: return
+        runCatching {
+            SiteClient.putLiveThumb(access, match.vmeOrigin?.team ?: match.team, match.slug, jpeg)
+        }.onSuccess {
+            runOnUiThread { log("site: thumbnail sent (${jpeg.size / 1024} KB)") }
+        }.onFailure {
+            runOnUiThread { log("site: thumbnail failed - ${it.message}") }
         }
     }
 

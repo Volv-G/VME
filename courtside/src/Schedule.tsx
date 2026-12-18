@@ -27,13 +27,25 @@ const today = () => {
 const when = (date: string | null, time: string | null) =>
   [date ? formatDate(date) : "", formatTime(time)].filter(Boolean).join(" · ");
 
-/** The big "on now" notice at the top of a team (or match) page. */
-export function LiveBanner({ streams, teamName }: { streams: LiveStream[]; teamName: string }) {
+/** The big "on now" notice at the top of a team (or match) page, with
+ *  the match's thumbnail when it has one (`thumbFor`: image key). */
+export function LiveBanner({
+  streams,
+  teamName,
+  thumbFor,
+}: {
+  streams: LiveStream[];
+  teamName: string;
+  thumbFor?: (s: LiveStream) => string | null | undefined;
+}) {
   if (!streams.length) return null;
   return (
     <div className="live-banners">
-      {streams.map((s) => (
+      {streams.map((s) => {
+        const thumb = thumbFor?.(s);
+        return (
         <a key={s.id} className="live-banner" href={s.url} target="_blank" rel="noreferrer">
+          {thumb && <img className="live-thumb" src={imageUrl(thumb)} alt="" width={160} height={90} />}
           <span className="live-dot" aria-hidden />
           <span className="live-text">
             <strong>Live now</strong>
@@ -44,7 +56,8 @@ export function LiveBanner({ streams, teamName }: { streams: LiveStream[]; teamN
           </span>
           <span className="live-watch">Watch ▶</span>
         </a>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -93,8 +106,12 @@ export function UpcomingSection({ t, onChanged }: { t: TeamDoc; onChanged: () =>
             }
             return (
               <div key={m.key} className="row upcoming-row">
-                {(m.opponent_logo || m.opponent_color) && (
-                  <Crest src={m.opponent_logo ?? null} color={m.opponent_color ?? undefined} label={m.opponent} size={32} />
+                {m.thumb ? (
+                  <img className="upcoming-thumb" src={imageUrl(m.thumb)} alt="" width={128} height={72} loading="lazy" />
+                ) : (
+                  (m.opponent_logo || m.opponent_color) && (
+                    <Crest src={m.opponent_logo ?? null} color={m.opponent_color ?? undefined} label={m.opponent} size={32} />
+                  )
                 )}
                 <span className="row-main">
                   <span>vs {m.opponent}</span>

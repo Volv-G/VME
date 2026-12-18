@@ -1,6 +1,7 @@
 package works.vme.streamer.data
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
@@ -211,6 +212,32 @@ object SiteClient {
 
     /** [score], when given, rides along so a heartbeat also brings the
      *  site's score up to date after a [sendScore] that did not land. */
+    /**
+     * Give the site this stream's thumbnail (a JPEG, the YouTube one at
+     * half size), shown with the stream while it is live. The site
+     * deletes it when the stream is announced over. Throws on failure.
+     */
+    fun putLiveThumb(access: Access, team: String, id: String, jpeg: ByteArray) {
+        val url = access.url.trim().trimEnd('/') +
+            "/api/publish/phone/live-thumb/" + Uri.encode(team) + "/" + Uri.encode(id)
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "PUT"
+            connectTimeout = TIMEOUT_MS
+            readTimeout = TIMEOUT_MS
+            doOutput = true
+            setFixedLengthStreamingMode(jpeg.size)
+            setRequestProperty("Authorization", "Bearer ${access.token}")
+            setRequestProperty("Content-Type", "image/jpeg")
+        }
+        try {
+            conn.outputStream.use { it.write(jpeg) }
+            val code = conn.responseCode
+            if (code !in 200..299) throw java.io.IOException("HTTP $code")
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     fun announceLive(access: Access, a: LiveAnnouncement, live: Boolean, score: Score? = null) {
         val body = JSONObject()
             .put("team", a.team)
