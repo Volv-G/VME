@@ -7,9 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "pages:dev": "wrangler pages dev",
-    "deploy": "npm run build && wrangler pages deploy",
+    "deploy": "node scripts/deploy.mjs",
     "db:schema": "wrangler d1 execute vme-site --remote --file=schema.sql",
-    "test": "node --test src/*.test.ts"
+    "test": "node --test src/*.test.ts",
+    "deploy:dry": "node scripts/deploy.mjs --dry-run"
   },
   "dependencies": {
     "jose": "^5.10.0",

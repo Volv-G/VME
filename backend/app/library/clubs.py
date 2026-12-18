@@ -242,19 +242,49 @@ def dress(folder: Path, m: Match, club: Club, color: Optional[str] = None) -> No
     picked = normalize_color(color)
     m.opponent_roster.team_name = m.opponent or m.opponent_roster.team_name or club.name
     m.opponent_roster.team_color = picked or m.opponent_roster.team_color or club.color
-    src = logo_file(club)
-    if src is None:
-        return
+    copy_badge(folder, m, club)
+
+
+def _drop_badge(folder: Path) -> None:
     old = paths.find_logo(folder, paths.OPPONENT_LOGO_STEM)
     if old is not None:
         try:
             old.unlink()
         except OSError:
             logger.warning("clubs: could not remove %s", old)
+
+
+def copy_badge(folder: Path, m: Match, club: Club) -> bool:
+    """Only the club's badge, as the match's opponent logo (replacing
+    any it had); name and colour stay. False when the club has none or
+    it would not copy. Does not save the match."""
+    src = logo_file(club)
+    if src is None:
+        return False
+    _drop_badge(folder)
     name = f"{paths.OPPONENT_LOGO_STEM}{src.suffix.lower()}"
     try:
         shutil.copyfile(src, folder / name)
-        m.opponent_roster.team_logo_path = name
     except OSError:
         # The colour and name are most of it; a badge can be added later.
         logger.warning("clubs: could not copy %s into %s", src, folder)
+        return False
+    m.opponent_roster.team_name = m.opponent_roster.team_name or m.opponent
+    m.opponent_roster.team_logo_path = name
+    return True
+
+
+def put_badge(folder: Path, m: Match, data: bytes) -> None:
+    """A picture uploaded for the opponent, as its logo (PNG). Raises
+    ValueError when it is not an image. Does not save the match."""
+    from . import logo_tools
+
+    try:
+        img = logo_tools.load(data)
+    except Exception as exc:
+        raise ValueError("The badge is not an image VME can read") from exc
+    _drop_badge(folder)
+    name = f"{paths.OPPONENT_LOGO_STEM}.png"
+    (folder / name).write_bytes(logo_tools.png(img))
+    m.opponent_roster.team_name = m.opponent_roster.team_name or m.opponent
+    m.opponent_roster.team_logo_path = name

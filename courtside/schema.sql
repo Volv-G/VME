@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS schedule_edits (
   opponent TEXT,
   club TEXT,                        -- a club's id in VME (library/clubs.py): colour and badge
   color TEXT,                       -- #rrggbb, the opponent's colour picked
+  logo TEXT,                        -- the badge alone: club:<id>, or upload (in images, pending/schedule/<id>)
   submitted_by TEXT NOT NULL,       -- an email, or "phone"
   submitted_at INTEGER NOT NULL
 );

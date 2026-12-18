@@ -114,7 +114,7 @@ async function sync(request: Request, env: Env): Promise<Response> {
   return json({
     requests: await pendingRequests(env),
     edits: await pendingEdits(env),
-    schedule: await pendingSchedule(env),
+    schedule: await pendingSchedule(env, undefined, true),
     notices: await pendingNotices(env),
     // Who "request" notices go to: the owners and the admins added here.
     admins: await allAdmins(env),

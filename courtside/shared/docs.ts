@@ -118,6 +118,8 @@ export interface ScheduleChange {
   opponent: string | null;
   club?: string | null;
   color?: string | null;
+  /** The badge alone: "club:<id>" (that club's badge) or "upload". */
+  logo?: string | null;
   submitted_by: string;
   submitted_at: number;
 }

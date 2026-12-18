@@ -63,13 +63,22 @@ past that, reels keep their OneDrive link.
 cd courtside
 npm install
 npx wrangler login            # once
-npm run db:schema             # after schema.sql changes (idempotent)
-npx wrangler d1 execute vme-site --remote --file=migrations/2026-11-clubs.sql   # once, for clubs
+npm run db:schema             # a new, empty database only (idempotent)
 npx wrangler r2 bucket create courtside-videos   # once (R2 enabled in the dashboard)
-npm run deploy                # build + wrangler pages deploy
+npm run deploy:dry            # what deploy would apply; changes nothing
+npm run deploy                # new migrations, then build + wrangler pages deploy
 ```
 
-Set `CLOUDFLARE_ACCOUNT_ID` if wrangler asks which account to use.
+`npm run deploy` (scripts/deploy.mjs) applies every file in `migrations/`
+the live database hasn't had, in name order, and records it in the
+database's `_migrations` table; then it builds and deploys. A migration
+whose change is already there (run by hand before) is recorded and
+skipped; any other failure stops before the deploy. A schema change
+therefore goes in as a new dated file in `migrations/` (and in
+schema.sql, for a new database). `--local` runs the migrations on the
+local database instead and doesn't deploy.
+
+The account is `CLOUDFLARE_ACCOUNT_ID`, else the one in the script.
 
 ## Configuration
 

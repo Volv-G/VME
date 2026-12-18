@@ -17,7 +17,7 @@
  */
 import type { Env } from "../shared/env";
 import type { LiveStream, ScheduleChange } from "../shared/docs";
-import { HttpError } from "./http";
+import { blobBytes, fromBase64, HttpError, toBase64 } from "./http";
 
 const STALE_MS = 20 * 60 * 1000;
 const CLUB = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -37,6 +37,32 @@ export interface ScheduleEditIn {
   club?: string | null;
   /** #rrggbb: the opponent's colour, one of the club's or any. */
   color?: string | null;
+  /** The badge alone, keeping the opponent's name and colour:
+   *  "club:<id>" for that club's badge, or "upload" with `logo_upload`. */
+  logo?: string | null;
+  /** The picture for logo "upload": PNG, JPEG or WebP, base64. */
+  logo_upload?: { base64?: string } | null;
+}
+
+/** An uploaded badge waits here, in `images`, until VME has it. */
+const pendingLogoKey = (id: number) => `pending/schedule/${id}`;
+const MAX_LOGO = 512 * 1024;
+
+/** The uploaded picture's bytes, if it is a PNG, JPEG or WebP. */
+function uploadedLogo(e: ScheduleEditIn): Uint8Array {
+  let bytes: Uint8Array;
+  try {
+    bytes = fromBase64(String(e.logo_upload?.base64 || ""));
+  } catch {
+    throw new HttpError(400, "The badge did not arrive whole.");
+  }
+  if (!bytes.length) throw new HttpError(400, "Which picture?");
+  if (bytes.length > MAX_LOGO) throw new HttpError(413, "That picture is too large.");
+  const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+  const webp = String.fromCharCode(...bytes.subarray(0, 4)) === "RIFF" && String.fromCharCode(...bytes.subarray(8, 12)) === "WEBP";
+  if (!png && !jpeg && !webp) throw new HttpError(400, "The badge must be a PNG, JPEG or WebP picture.");
+  return bytes;
 }
 
 function text(v: unknown, max: number): string | null {
@@ -57,6 +83,11 @@ export async function queueScheduleEdit(env: Env, team: string, e: ScheduleEditI
   const opponent = text(e.opponent, 120);
   const club = text(e.club, 64);
   const color = text(e.color, 7);
+  const logo = text(e.logo, 80);
+  if (logo && logo !== "upload" && !(logo.startsWith("club:") && CLUB.test(logo.slice(5)))) {
+    throw new HttpError(400, "Unknown badge.");
+  }
+  const upload = logo === "upload" ? uploadedLogo(e) : null;
   if (action !== "add" && (!key || !KEY.test(key))) throw new HttpError(400, "Which match?");
   // With a club the opponent's name can be left to VME (the club's).
   if (action === "add" && (!tournament || !(opponent || club) || !date)) {
@@ -67,6 +98,21 @@ export async function queueScheduleEdit(env: Env, team: string, e: ScheduleEditI
   if (club && !CLUB.test(club)) throw new HttpError(400, "Unknown club.");
   if (color && !COLOR.test(color)) throw new HttpError(400, "Colour must be #rrggbb.");
   const now = Date.now();
+  if (logo) {
+    // Needs the logo column (migrations/2026-12-badges.sql).
+    const row = await env.DB.prepare(
+      `INSERT INTO schedule_edits (team, action, key, tournament, date, time, opponent, club, color, logo, submitted_by, submitted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+    )
+      .bind(team, action, key, tournament, date, time, opponent, club, color?.toLowerCase() ?? null, logo, by, now)
+      .first<{ id: number }>();
+    if (upload) {
+      await env.DB.prepare("INSERT OR REPLACE INTO images (key, mime, data, updated_at) VALUES (?, ?, ?, ?)")
+        .bind(pendingLogoKey(row!.id), "application/octet-stream", upload, now)
+        .run();
+    }
+    return row!.id;
+  }
   if (club || color) {
     const row = await env.DB.prepare(
       `INSERT INTO schedule_edits (team, action, key, tournament, date, time, opponent, club, color, submitted_by, submitted_at)
@@ -87,18 +133,40 @@ export async function queueScheduleEdit(env: Env, team: string, e: ScheduleEditI
   return row!.id;
 }
 
-/** Changes waiting for VME: one team's, or (for VME and the phone) all. */
-export async function pendingSchedule(env: Env, team?: string): Promise<(ScheduleChange & { team: string })[]> {
+/** Changes waiting for VME: one team's, or (for VME and the phone) all.
+ *  `withLogos` (VME's sync only): an uploaded badge rides along as
+ *  `logo_data`, base64. */
+export async function pendingSchedule(
+  env: Env,
+  team?: string,
+  withLogos = false
+): Promise<(ScheduleChange & { team: string; logo_data?: string | null })[]> {
   const q = team
     ? env.DB.prepare("SELECT * FROM schedule_edits WHERE team = ? ORDER BY id").bind(team)
     : env.DB.prepare("SELECT * FROM schedule_edits ORDER BY id");
-  return (await q.all<ScheduleChange & { team: string }>()).results;
+  const rows: (ScheduleChange & { team: string; logo_data?: string | null })[] = (
+    await q.all<ScheduleChange & { team: string }>()
+  ).results;
+  if (withLogos) {
+    for (const r of rows) {
+      if (r.logo !== "upload") continue;
+      const img = await env.DB.prepare("SELECT data FROM images WHERE key = ?").bind(pendingLogoKey(r.id)).first<{ data: unknown }>();
+      r.logo_data = img ? toBase64(blobBytes(img.data)) : null;
+    }
+  }
+  return rows;
 }
 
 export async function ackSchedule(env: Env, ids: unknown[]): Promise<void> {
   const clean = ids.map(Number).filter(Number.isInteger);
   if (!clean.length) return;
-  await env.DB.batch(clean.map((id) => env.DB.prepare("DELETE FROM schedule_edits WHERE id = ?").bind(id)));
+  await env.DB.batch(
+    clean.flatMap((id) => [
+      env.DB.prepare("DELETE FROM schedule_edits WHERE id = ?").bind(id),
+      // Its uploaded badge, if any: VME has it now.
+      env.DB.prepare("DELETE FROM images WHERE key = ?").bind(pendingLogoKey(id)),
+    ])
+  );
 }
 
 export interface LiveIn {

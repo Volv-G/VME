@@ -3,6 +3,21 @@ import type { ClubsDoc, LiveStream, ScheduleChange, TeamDoc, UpcomingMatch } fro
 import { formatDate, formatTime, imageUrl, post, useApi } from "./api";
 import { Crest } from "./common";
 import { initialChoice, OTHER, tournamentToSend } from "./tournamentChoice";
+import { dressPayload, type Badge } from "./opponentDress";
+
+/** A picture picked for a badge, shrunk to fit `max` px and made a PNG
+ *  (which also drops whatever the camera wrote into it). */
+async function badgePicture(file: File, max = 256): Promise<{ url: string; base64: string }> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bmp.width * scale));
+  c.height = Math.max(1, Math.round(bmp.height * scale));
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  const url = c.toDataURL("image/png");
+  return { url, base64: url.slice(url.indexOf(",") + 1) };
+}
 
 /**
  * What's coming up, and what's on now.
@@ -166,7 +181,27 @@ function ScheduleForm({ t, clubs, match, onDone }: { t: TeamDoc; clubs: Club[]; 
   const [time, setTime] = useState(match?.time ?? "");
   const [opponent, setOpponent] = useState(match?.opponent ?? "");
   const [club, setClub] = useState<Club | null>(null);
-  const [color, setColor] = useState<string | null>(null);
+  // The opponent's colour: what the match has until changed here.
+  const [color, setColor] = useState<string | null>(match?.opponent_color ?? null);
+  const [colorTouched, setColorTouched] = useState(false);
+  // "" (unchanged, or the club's), "club:<id>" or "upload".
+  const [badgeChoice, setBadgeChoice] = useState("");
+  const [upload, setUpload] = useState<{ url: string; base64: string } | null>(null);
+  const pickColor = (c: string) => {
+    setColor(c);
+    setColorTouched(true);
+  };
+  const badgeClub = badgeChoice.startsWith("club:") ? clubs.find((c) => c.id === badgeChoice.slice(5)) : undefined;
+  const badgePreview =
+    badgeChoice === "upload"
+      ? upload?.url
+      : badgeClub?.logo
+        ? imageUrl(badgeClub.logo)
+        : club?.logo
+          ? imageUrl(club.logo)
+          : match?.opponent_logo
+            ? imageUrl(match.opponent_logo)
+            : null;
   const [busy, setBusy] = useState(false);
 
   /** The club's name goes in unless another was typed, and its main colour. */
@@ -176,7 +211,7 @@ function ScheduleForm({ t, clubs, match, onDone }: { t: TeamDoc; clubs: Club[]; 
     const replaceable = !typed || (club && typed === club.name.toLowerCase()) || (match && typed === match.opponent.toLowerCase());
     if (picked && replaceable) setOpponent(picked.name);
     setClub(picked);
-    setColor(picked?.colors[0] ?? null);
+    setColor(picked?.colors[0] ?? match?.opponent_color ?? null);
   }
   const [error, setError] = useState<string | null>(null);
 
@@ -194,7 +229,16 @@ function ScheduleForm({ t, clubs, match, onDone }: { t: TeamDoc; clubs: Club[]; 
 
   function save(e: React.FormEvent) {
     e.preventDefault();
-    const dress = club ? { club: club.id, color } : {};
+    let badge: Badge = { kind: "unchanged" };
+    if (badgeChoice.startsWith("club:")) badge = { kind: "club", id: badgeChoice.slice(5) };
+    if (badgeChoice === "upload") {
+      if (!upload) {
+        setError("Choose a picture for the badge, or leave the badge as it is.");
+        return;
+      }
+      badge = { kind: "upload", base64: upload.base64 };
+    }
+    const dress = dressPayload({ club: club?.id ?? null, color, colorTouched, badge });
     if (match) {
       void send({ action: "update", key: match.key, date, time: time || null, opponent: opponent.trim(), ...dress });
     } else {
@@ -243,23 +287,52 @@ function ScheduleForm({ t, clubs, match, onDone }: { t: TeamDoc; clubs: Club[]; 
           </select>
         </label>
       )}
-      {club && (
-        <div className="club-colors">
-          {club.logo && <img className="crest" src={imageUrl(club.logo)} alt="" width={28} height={28} />}
-          <span className="muted small">Colour</span>
-          {club.colors.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={`swatch${color === c ? " picked" : ""}`}
-              style={{ background: c }}
-              title={c}
-              aria-label={`Colour ${c}`}
-              onClick={() => setColor(c)}
-            />
-          ))}
-          <input type="color" value={color ?? "#888888"} onChange={(e) => setColor(e.target.value)} title="Another colour" />
-        </div>
+      <div className="club-colors">
+        {badgePreview ? (
+          <img className="crest" src={badgePreview} alt="" width={28} height={28} />
+        ) : (
+          <span className="crest crest-blank" style={{ width: 28, height: 28, background: color ?? "#888888" }} aria-hidden />
+        )}
+        <span className="muted small">Colour</span>
+        {club?.colors.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className={`swatch${color === c ? " picked" : ""}`}
+            style={{ background: c }}
+            title={c}
+            aria-label={`Colour ${c}`}
+            onClick={() => pickColor(c)}
+          />
+        ))}
+        <input type="color" value={color ?? "#888888"} onChange={(e) => pickColor(e.target.value)} title="The opponent's colour" />
+      </div>
+      <label>
+        Badge
+        <select className="select" value={badgeChoice} onChange={(e) => setBadgeChoice(e.target.value)}>
+          <option value="">{club ? "The club's" : match ? "Unchanged" : "None"}</option>
+          {clubs
+            .filter((c) => c.logo)
+            .map((c) => (
+              <option key={c.id} value={`club:${c.id}`}>
+                {c.name}'s badge
+              </option>
+            ))}
+          <option value="upload">Upload a picture…</option>
+        </select>
+      </label>
+      {badgeChoice === "upload" && (
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            badgePicture(f)
+              .then(setUpload)
+              .catch(() => setError("That picture could not be read."));
+          }}
+        />
       )}
       <label>
         Opponent

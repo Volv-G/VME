@@ -24,6 +24,9 @@ stray tap on a phone must not touch it.
 
 from __future__ import annotations
 
+import base64
+import binascii
+
 import datetime as dt
 import logging
 import re
@@ -133,12 +136,44 @@ def _dress(team: str, where: tuple[str, str, str], m: Match, club: Optional[club
         m.opponent_roster.team_color = clubs.normalize_color(color)
 
 
+def _upload(logo: Optional[str], logo_data: Optional[str]) -> Optional[bytes]:
+    """The uploaded badge as PNG bytes, checked before anything changes.
+    One VME can't read is left out (logged), not the whole change: the
+    day, time and opponent edited with it still go in."""
+    if logo != "upload" or not logo_data:
+        return None
+    from . import logo_tools
+
+    try:
+        return logo_tools.png(logo_tools.load(base64.b64decode(logo_data, validate=True)))
+    except (ValueError, binascii.Error, OSError) as exc:
+        logger.warning("schedule: uploaded badge left out, not an image VME can read: %s", exc)
+        return None
+
+
+def _badge(team: str, where: tuple[str, str, str], m: Match, logo: Optional[str], upload: Optional[bytes]) -> None:
+    """The opponent's badge on its own, after any club: `logo` is
+    "club:<id>" (that club's badge, not its name or colour) or "upload"
+    (`upload`: the picture, from _upload). Anything else: unchanged."""
+    if not logo:
+        return
+    folder = paths.match_dir(team, *where)
+    if logo.startswith("club:"):
+        club = _club(logo[len("club:"):])
+        if club is not None:
+            clubs.copy_badge(folder, m, club)
+    elif logo == "upload" and upload:
+        clubs.put_badge(folder, m, upload)
+
+
 def add(team: str, tournament: str, date: str, opponent: str, time: Optional[str],
-        club: Optional[str] = None, color: Optional[str] = None) -> str:
+        club: Optional[str] = None, color: Optional[str] = None,
+        logo: Optional[str] = None, logo_data: Optional[str] = None) -> str:
     """Put a match on the schedule; returns its key. With a `club`, the
     opponent gets its colour (or `color`) and badge, and its name when
     none is typed."""
     picked = _club(club)
+    upload = _upload(logo, logo_data)
     opponent = (opponent or "").strip() or (picked.name if picked else "")
     if not opponent:
         raise ValueError("Opponent is required")
@@ -149,12 +184,14 @@ def add(team: str, tournament: str, date: str, opponent: str, time: Optional[str
     name, m = scanner.create_match(team, folder, date, opponent)
     m.start_time = time
     _dress(team, (folder, date, name), m, picked, color)
+    _badge(team, (folder, date, name), m, logo, upload)
     m.save(paths.match_json_path(team, folder, date, name))
     return f"{folder}/{date}/{name}"
 
 
 def update(team: str, key: str, *, date: Optional[str], time: Optional[str], opponent: Optional[str],
-           club: Optional[str] = None, color: Optional[str] = None) -> str:
+           club: Optional[str] = None, color: Optional[str] = None,
+           logo: Optional[str] = None, logo_data: Optional[str] = None) -> str:
     """Change an unplayed match's day, time or opponent - or its club or
     colour; returns its key (a new day or opponent means a new folder,
     so a new key)."""
@@ -162,6 +199,7 @@ def update(team: str, key: str, *, date: Optional[str], time: Optional[str], opp
     if _played(team, where, m):
         raise ValueError(f"{key} has been played; change it in VME")
     picked = _club(club)
+    upload = _upload(logo, logo_data)
     color = clubs.normalize_color(color)
     new_date = normalize_date(date) if date else where[1]
     new_opponent = (opponent or "").strip() or m.opponent
@@ -180,11 +218,13 @@ def update(team: str, key: str, *, date: Optional[str], time: Optional[str], opp
         fresh.start_time = normalize_time(time)
         new_where = (where[0], new_date, new_name)
         _dress(team, new_where, fresh, picked, color)
+        _badge(team, new_where, fresh, logo, upload)
         fresh.save(paths.match_json_path(team, *new_where))
         scanner.delete_match(team, *where)
         return f"{where[0]}/{new_date}/{new_name}"
     m.start_time = normalize_time(time)
     _dress(team, where, m, picked, color)
+    _badge(team, where, m, logo, upload)
     m.save(paths.match_json_path(team, *where))
     return key
 
@@ -209,11 +249,13 @@ def apply_edit(edit: dict) -> bool:
         if action == "add":
             key = add(team, edit.get("tournament") or "", edit.get("date") or "",
                       edit.get("opponent") or "", edit.get("time"),
-                      club=edit.get("club"), color=edit.get("color"))
+                      club=edit.get("club"), color=edit.get("color"),
+                      logo=edit.get("logo"), logo_data=edit.get("logo_data"))
         elif action == "update":
             key = update(team, edit.get("key") or "", date=edit.get("date"),
                          time=edit.get("time"), opponent=edit.get("opponent"),
-                         club=edit.get("club"), color=edit.get("color"))
+                         club=edit.get("club"), color=edit.get("color"),
+                         logo=edit.get("logo"), logo_data=edit.get("logo_data"))
         elif action == "delete":
             remove(team, edit.get("key") or "")
             key = edit.get("key")
