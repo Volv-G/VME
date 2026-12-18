@@ -52,3 +52,15 @@ def test_a_failure_gives_no_thumbnail_rather_than_an_error(monkeypatch):
 
     monkeypatch.setattr("app.render.thumbnail.build_thumbnail", boom)
     assert _thumb() is None
+
+
+def test_a_changed_image_gets_a_new_address():
+    a = {"mime": "image/jpeg", "base64": "AAAA"}
+    b = {"mime": "image/jpeg", "base64": "BBBB"}
+    key = "img/T/thumb/Cup/2026-12-20/08_X"
+    assert site.versioned_key(key, a) == site.versioned_key(key, dict(a))
+    assert site.versioned_key(key, a) != site.versioned_key(key, b)
+    assert site.versioned_key(key, a).startswith(key + "/v")
+    # The site still reads the kind and the team where it expects them.
+    kind, team, what = site.versioned_key("img/T/logo", a).split("/")[:3]
+    assert (kind, team, what) == ("img", "T", "logo")

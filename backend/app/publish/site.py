@@ -127,6 +127,19 @@ def _image(path: Optional[str | Path], px: int, *, crop: bool) -> Optional[dict]
         return None
 
 
+def versioned_key(key: str, img: dict) -> str:
+    """`key` with a fingerprint of the image appended (`.../v<10 hex>`).
+
+    The site lets browsers keep an image for an hour, by address. With
+    the content in the address a changed image - a thumbnail redrawn
+    with the opponent's badge, a new photo - is a new address and shows
+    at the next refresh, while an unchanged one still comes from cache.
+    Every publish replaces all `img/` keys, so old versions don't pile up.
+    """
+    digest = hashlib.sha256(img["base64"].encode("ascii")).hexdigest()[:10]
+    return f"{key}/v{digest}"
+
+
 def _match_thumb(team: str, tournament: str, date: str, match: str, m: Match, roster: Roster) -> Optional[dict]:
     """A scheduled match's thumbnail, as a publishable JPEG.
 
@@ -280,6 +293,7 @@ def build(team: str, web: Optional["site_video.TeamCopies"] = None) -> tuple[dic
     def add_image(key: str, img: Optional[dict]) -> Optional[str]:
         if img is None:
             return None
+        key = versioned_key(key, img)
         images.append({"key": key, **img})
         return key
 
