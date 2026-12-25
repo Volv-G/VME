@@ -22,6 +22,7 @@ export function App() {
         <nav>
           <Link to="/">Teams</Link>
           {team && <Link to={`/teams/${teamSlug}`}>{displayName(team)}</Link>}
+          <Link to="/clubs" title="Opponents' clubs: name, colours, badge">Clubs</Link>
           <Link to="/settings">Settings</Link>
           <SiteRequestsBell />
         </nav>

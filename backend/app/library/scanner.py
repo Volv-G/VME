@@ -800,10 +800,66 @@ def create_tournament(team: str, tournament: str) -> Path:
     return p
 
 
+class TournamentHasVideo(ValueError):
+    """Raised when deleting a tournament that still holds footage or renders."""
+
+
+def _tournament_holdings(folder: Path) -> list[str]:
+    """What in a tournament folder must not be deleted by a button, as
+    "<date>/<match>: why" lines: video files, clips recorded in
+    match.json (a clip whose file has gone missing still counts), and
+    renders. Renders live inside each match folder, so one walk finds
+    everything; the tournament has no data outside its folder."""
+    out: list[str] = []
+    for date_dir in sorted(p for p in folder.iterdir() if p.is_dir()):
+        for m in sorted(p for p in date_dir.iterdir() if p.is_dir()):
+            why: list[str] = []
+            video = match_video(m)
+            if video:
+                why.append(f"{len(video)} video file{'s' if len(video) != 1 else ''}")
+            match_json = m / "match.json"
+            if not video and match_json.exists():
+                try:
+                    recorded = Match.read_json(match_json).get("clips") or []
+                except (OSError, ValueError):
+                    # Can't tell what it holds, so it holds the tournament.
+                    why.append("unreadable match.json")
+                    recorded = []
+                if recorded:
+                    why.append(f"{len(recorded)} recorded clip{'s' if len(recorded) != 1 else ''}")
+            renders = m / "renders"
+            if renders.is_dir() and any(p.is_file() for p in renders.rglob("*")):
+                why.append("renders")
+            if why:
+                out.append(f"{date_dir.name}/{m.name} ({', '.join(why)})")
+    # Video anywhere else in the tree (a stray clip beside the match
+    # folders, a tournament-wide render) holds it just as well.
+    shown = {line.split(" (")[0] for line in out}
+    for p in sorted(folder.rglob("*")):
+        if p.is_file() and (p.suffix.lower() in VIDEO_EXTENSIONS or p.name.endswith(".part")):
+            rel = p.relative_to(folder).as_posix()
+            if not any(rel.startswith(k + "/") for k in shown):
+                out.append(f"{rel} (video file)")
+    return out
+
+
 def delete_tournament(team: str, tournament: str) -> None:
+    """Remove a tournament that holds no video and no renders.
+
+    Like `delete_match`: a tournament with footage is a file-manager job,
+    not a button. Only empty or scheduled matches (or none) go, with the
+    folder.
+    """
     folder = paths.tournament_dir(team, tournament)
     if not folder.exists():
         return
+    held = _tournament_holdings(folder)
+    if held:
+        raise TournamentHasVideo(
+            f"{len(held)} match{'es' if len(held) != 1 else ''} still "
+            f"hold{'s' if len(held) == 1 else ''} footage: "
+            f"{', '.join(held[:3])}{', ...' if len(held) > 3 else ''}"
+        )
     import shutil
 
     shutil.rmtree(folder)

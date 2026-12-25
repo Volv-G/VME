@@ -21,6 +21,11 @@ export function TeamDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
+  // Edit-tournament form: the folder name never changes (it keys match
+  // links, site addresses and upload templates), only the display names.
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editAbbrev, setEditAbbrev] = useState("");
+  const [editFull, setEditFull] = useState("");
   // New-tournament form. `name` is the folder slug (URL identifier);
   // `abbreviation` and `full_name` are optional display strings written
   // to the tournament.json sidecar - they back the {tournament_abbr}
@@ -43,6 +48,42 @@ export function TeamDashboardPage() {
   }, [team]);
 
   useEffect(() => { void load(); }, [load]);
+
+  async function openEdit(name: string) {
+    try {
+      const info = await api.getTournamentInfo(team, name);
+      setEditAbbrev(info.abbreviation ?? "");
+      setEditFull(info.full_name ?? "");
+      setEditing(name);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function saveEdit() {
+    if (!editing) return;
+    try {
+      await api.putTournamentInfo(team, editing, {
+        abbreviation: editAbbrev.trim() || null,
+        full_name: editFull.trim() || null,
+      });
+      setEditing(null);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function deleteTournament(name: string) {
+    if (!window.confirm(`Delete the tournament "${displayName(name)}"? Only one with no video can be deleted; its scheduled matches go with it.`)) return;
+    try {
+      await api.deleteTournament(team, name);
+      await load();
+    } catch (e) {
+      // The server says which matches still hold footage.
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
 
   async function createTournament() {
     const name = newName.trim();
@@ -166,7 +207,28 @@ export function TeamDashboardPage() {
                   {t.match_count} match{t.match_count === 1 ? "" : "es"}
                 </div>
               </div>
-              <span className="muted">→</span>
+              <span className="toolbar">
+                {/* Inside the row's link: stop the click opening the tournament. */}
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    void openEdit(t.name);
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    void deleteTournament(t.name);
+                  }}
+                >
+                  Delete
+                </button>
+                <span className="muted">→</span>
+              </span>
             </Link>
           ))}
         </div>
@@ -201,6 +263,40 @@ export function TeamDashboardPage() {
       </div>
 
       <AesImportDialog team={team} open={importing} onClose={() => setImporting(false)} onImported={() => void load()} />
+
+      <Modal
+        open={editing !== null}
+        title={`Edit ${editing ? displayName(editing) : ""}`}
+        onClose={() => setEditing(null)}
+        width="min(520px, 92vw)"
+      >
+        <label>
+          Abbreviation <span className="muted">(optional)</span>
+          <input
+            value={editAbbrev}
+            onChange={(e) => setEditAbbrev(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && void saveEdit()}
+            autoFocus
+            title="Short name used in YouTube titles ({tournament_abbr})."
+          />
+        </label>
+        <label style={{ marginTop: 8 }}>
+          Full name <span className="muted">(optional)</span>
+          <input
+            value={editFull}
+            onChange={(e) => setEditFull(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && void saveEdit()}
+            title="Long name used in YouTube descriptions ({tournament_full})."
+          />
+        </label>
+        <p className="muted" style={{ fontSize: 11, marginTop: 8 }}>
+          The folder name stays as it is: match links, site addresses and upload templates use it.
+        </p>
+        <div className="toolbar" style={{ marginTop: 16, justifyContent: "flex-end" }}>
+          <button onClick={() => setEditing(null)}>Cancel</button>
+          <button className="primary" onClick={() => void saveEdit()}>Save</button>
+        </div>
+      </Modal>
 
       <Modal
         open={creating}

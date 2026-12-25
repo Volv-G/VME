@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 
 from ..domain.tournament import Tournament
 from ..library import paths, scanner
+from ..publish import site
 from .schemas import CreateTournamentIn, TournamentInfoOut, TournamentSummaryOut
 
 router = APIRouter(prefix="/teams/{team}/tournaments", tags=["tournaments"])
@@ -42,7 +43,12 @@ def create_tournament(team: str, body: CreateTournamentIn) -> TournamentSummaryO
 def delete_tournament(team: str, tournament: str) -> dict[str, bool]:
     if not paths.tournament_dir(team, tournament).exists():
         raise HTTPException(404, "Tournament not found")
-    scanner.delete_tournament(team, tournament)
+    try:
+        scanner.delete_tournament(team, tournament)
+    except scanner.TournamentHasVideo as exc:
+        raise HTTPException(409, f"Only a tournament with no video can be deleted: {exc}")
+    # So the site drops it too.
+    site.publish_soon()
     return {"deleted": True}
 
 
