@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ClubsDoc, LiveStream, ScheduleChange, TeamDoc, UpcomingMatch } from "../shared/docs";
 import { formatDate, formatTime, imageUrl, post, useApi } from "./api";
 import { Crest } from "./common";
+import { cancellable, type Cancellable } from "./cancelTournament";
 import { initialChoice, OTHER, tournamentToSend } from "./tournamentChoice";
 import { dressPayload, type Badge } from "./opponentDress";
 
@@ -87,6 +88,7 @@ export function LiveChip({ stream }: { stream: LiveStream }) {
 
 export function UpcomingSection({ t, onChanged }: { t: TeamDoc; onChanged: () => void }) {
   const [editing, setEditing] = useState<UpcomingMatch | "new" | null>(null);
+  const [cancelling, setCancelling] = useState(false);
   const clubsDoc = useApi<ClubsDoc>(t.can_manage ? "/api/doc/clubs" : null);
   const clubs = clubsDoc.state === "ok" ? clubsDoc.doc.clubs : [];
   const upcoming = (t.upcoming ?? []).filter((m) => m.date >= today());
@@ -94,17 +96,32 @@ export function UpcomingSection({ t, onChanged }: { t: TeamDoc; onChanged: () =>
   const live = t.live ?? [];
   const pendingFor = (key: string) => pending.filter((p) => p.key === key);
   const added = pending.filter((p) => p.action === "add");
+  const toCancel = cancellable(upcoming, pending);
   if (!upcoming.length && !added.length && !t.can_manage) return null;
   return (
     <section>
       <h2>
         Upcoming
+        {t.can_manage && toCancel.length > 0 && !cancelling && (
+          <button type="button" className="small-action" onClick={() => setCancelling(true)}>
+            Cancel a tournament…
+          </button>
+        )}
         {t.can_manage && editing !== "new" && (
-          <button type="button" className="small-action" onClick={() => setEditing("new")}>
+          // The first button takes the free space (margin-left: auto); this one sits beside it.
+          <button type="button" className="small-action" style={toCancel.length > 0 && !cancelling ? { marginLeft: 8 } : undefined} onClick={() => setEditing("new")}>
             ＋ Add match
           </button>
         )}
       </h2>
+      {cancelling && (
+        <CancelTournamentPanel
+          team={t.slug}
+          options={toCancel}
+          onClose={() => setCancelling(false)}
+          onSent={() => (setCancelling(false), onChanged())}
+        />
+      )}
       {editing === "new" && (
         <ScheduleForm t={t} clubs={clubs} onDone={(changed) => (setEditing(null), changed && onChanged())} />
       )}
@@ -162,6 +179,63 @@ export function UpcomingSection({ t, onChanged }: { t: TeamDoc; onChanged: () =>
         </div>
       )}
     </section>
+  );
+}
+
+/** Cancel all of a tournament's upcoming matches: one delete each, the
+ *  same as the Cancel match button, sent one after another. A failure
+ *  stops it; what was sent stays waiting for VME. */
+function CancelTournamentPanel({ team, options, onClose, onSent }: { team: string; options: Cancellable[]; onClose: () => void; onSent: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  async function cancel(o: Cancellable) {
+    const n = o.keys.length;
+    if (!window.confirm(`Cancel ${n} match${n === 1 ? "" : "es"} of ${o.name}?`)) return;
+    setBusy(true);
+    setError(null);
+    let sent = 0;
+    try {
+      for (const key of o.keys) {
+        setProgress(`Cancelling ${sent + 1} of ${n}…`);
+        await post(`/api/schedule/${encodeURIComponent(team)}`, { action: "delete", key });
+        sent++;
+      }
+      onSent();
+    } catch (e) {
+      // Stop here; the ones already sent are queued and show as waiting.
+      setError(`${e instanceof Error ? e.message : String(e)} (${sent} of ${n} cancelled)`);
+      setBusy(false);
+      setProgress("");
+    }
+  }
+
+  return (
+    <div className="form schedule-form">
+      <strong>Cancel a tournament</strong>
+      <p className="muted small">All its upcoming matches are cancelled. VME takes them off the schedule on its next sync.</p>
+      {options.map((o) => (
+        <div key={o.slug} className="row">
+          <span className="row-main">
+            <span>{o.name}</span>
+            <span className="muted small">
+              {o.keys.length} match{o.keys.length === 1 ? "" : "es"}, {formatDate(o.firstDate)}
+            </span>
+          </span>
+          <button type="button" className="small-action" disabled={busy} onClick={() => void cancel(o)}>
+            Cancel these
+          </button>
+        </div>
+      ))}
+      {progress && <p className="muted small">{progress}</p>}
+      {error && <p className="error">{error}</p>}
+      <div className="form-row">
+        <button type="button" disabled={busy} onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </div>
   );
 }
 
