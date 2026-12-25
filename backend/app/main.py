@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from .auth import BasicAuthMiddleware, configure_from_env
 from .config import DATA_DIR, LOG_ROOT, MEDIA_ROOT, STATIC_ROOT
 from .api import (
+    aes_import as aes_import_api,
     auth as auth_api,
     clips,
     clubs as clubs_api,
@@ -108,6 +109,7 @@ api = FastAPI()
 api.include_router(auth_api.router)
 api.include_router(clubs_api.router)
 api.include_router(club_lookup_api.router)
+api.include_router(aes_import_api.router)
 api.include_router(teams.router)
 api.include_router(tournaments.router)
 api.include_router(matches.list_router)

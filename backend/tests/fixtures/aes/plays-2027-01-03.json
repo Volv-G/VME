@@ -1,0 +1,401 @@
+[
+ {
+  "Teams": [
+   {
+    "TeamId": 72865,
+    "TeamName": "PJVBC 16 National",
+    "TeamCode": "g16puyal1ps",
+    "TeamText": "PJVBC 16 National (PS) (1)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 4036,
+     "Name": "Puyallup Juniors Volleyball Club"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "pjvbc 16 national",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   },
+   {
+    "TeamId": 73294,
+    "TeamName": "SIVBC 16 Tornado",
+    "TeamCode": "g16sudni2ps",
+    "TeamText": "SIVBC 16 Tornado (PS) (4)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 611,
+     "Name": "Sudden Impact VBC"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "sivbc 16 tornado",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   },
+   {
+    "TeamId": 220406,
+    "TeamName": "SNVF 15 BLIZZARD",
+    "TeamCode": "g15spacn1ps",
+    "TeamText": "SNVF 15 BLIZZARD (PS) (5)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 888,
+     "Name": "Space Needle Volleyball Foundation"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "snvf 15 blizzard",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   },
+   {
+    "TeamId": 199062,
+    "TeamName": "Blue Royals 15 Platinum",
+    "TeamCode": "g15brvba1ps",
+    "TeamText": "Blue Royals 15 Platinum (PS) (8)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 17852,
+     "Name": "Blue Royals Volleyball Academy"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "blue royals 15 platinum",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   }
+  ],
+  "PlayType": 0,
+  "MatchDescription": "2 of 3 to 25(15)",
+  "Notes": "",
+  "Type": 0,
+  "PlayId": -50027,
+  "FullName": "Pool 1",
+  "ShortName": "P1",
+  "CompleteShortName": "G1P1",
+  "CompleteFullName": "Seeding Day - Pool Play Group 1 Pool 1",
+  "Order": 0,
+  "Courts": [
+   {
+    "CourtId": -50352,
+    "Name": "PSVBA Fife 1",
+    "VideoLink": ""
+   }
+  ]
+ },
+ {
+  "Teams": [
+   {
+    "TeamId": 34830,
+    "TeamName": "SEATTLE JRS 16",
+    "TeamCode": "g16stljr1ps",
+    "TeamText": "SEATTLE JRS 16 (PS) (41)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 6961,
+     "Name": "SEATTLE JRS"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "seattle jrs 16",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   },
+   {
+    "TeamId": 18153,
+    "TeamName": "NW Jrs. 16 Premier Black",
+    "TeamCode": "g16nwest3ps",
+    "TeamText": "NW Jrs. 16 Premier Black (PS) (44)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 1390,
+     "Name": "Northwest Juniors VBC"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "nw jrs. 16 premier black",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   },
+   {
+    "TeamId": 218477,
+    "TeamName": "Rainier U16 Cascade OMS",
+    "TeamCode": "g16rrvbc2ps",
+    "TeamText": "Rainier U16 Cascade OMS (PS) (45)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 21178,
+     "Name": "Rainier Volleyball Club"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "rainier u16 cascade oms",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   },
+   {
+    "TeamId": 72455,
+    "TeamName": "NW Jrs. 16 Premier Grey",
+    "TeamCode": "g16nwest4ps",
+    "TeamText": "NW Jrs. 16 Premier Grey (PS) (48)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 1390,
+     "Name": "Northwest Juniors VBC"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "nw jrs. 16 premier grey",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   }
+  ],
+  "PlayType": 0,
+  "MatchDescription": "2 of 3 to 25(15)",
+  "Notes": "",
+  "Type": 0,
+  "PlayId": -50117,
+  "FullName": "Pool 1",
+  "ShortName": "P1",
+  "CompleteShortName": "G6P1",
+  "CompleteFullName": "Seeding Day - Pool Play Group 6 Pool 1",
+  "Order": 10,
+  "Courts": [
+   {
+    "CourtId": -50362,
+    "Name": "Sammamish 3",
+    "VideoLink": ""
+   }
+  ]
+ },
+ {
+  "Roots": [
+   {
+    "Key": 0,
+    "X": 0,
+    "Y": 0,
+    "Reversed": false,
+    "DoubleCapped": false,
+    "Match": {
+     "FirstTeam": null,
+     "SecondTeam": null,
+     "FirstTeamText": "2nd-G1P2 (3)",
+     "SecondTeamText": "3rd-G1P1 (5)",
+     "FullName": "Match 1",
+     "ShortName": "M1",
+     "HasScores": false,
+     "FirstTeamWon": false,
+     "SecondTeamWon": false,
+     "Sets": [
+      {
+       "FirstTeamScore": null,
+       "SecondTeamScore": null,
+       "ScoreText": "",
+       "IsDecidingSet": false
+      },
+      {
+       "FirstTeamScore": null,
+       "SecondTeamScore": null,
+       "ScoreText": "",
+       "IsDecidingSet": false
+      },
+      {
+       "FirstTeamScore": null,
+       "SecondTeamScore": null,
+       "ScoreText": "",
+       "IsDecidingSet": true
+      }
+     ],
+     "WorkTeam": null,
+     "WorkTeamText": "1st in Pool",
+     "TypeOfOutcome": 0,
+     "FirstTeamWorkTeamCourtAssignmentFlag": 0,
+     "SecondTeamWorkTeamCourtAssignmentFlag": 0,
+     "VideoLink": null,
+     "MatchId": -50222,
+     "Court": {
+      "CourtId": -50352,
+      "Name": "PSVBA Fife 1",
+      "VideoLink": ""
+     },
+     "ScheduledStartDateTime": "2027-01-03T15:00:00",
+     "ScheduledEndDateTime": "2027-01-03T15:59:59.9999999"
+    },
+    "TopSource": null,
+    "BottomSource": null
+   }
+  ],
+  "PlayType": 1,
+  "BracketNotes": "",
+  "FutureRoundMatches": [
+   {
+    "RankText": "1 - Winner of G1X1M1",
+    "Match": null,
+    "WorkMatch": null,
+    "Play": null,
+    "WorkTeamAssignmentDecided": true,
+    "NextPendingReseed": false
+   },
+   {
+    "RankText": "2 - Loser of G1X1M1",
+    "Match": null,
+    "WorkMatch": null,
+    "Play": null,
+    "WorkTeamAssignmentDecided": true,
+    "NextPendingReseed": false
+   }
+  ],
+  "ExtraWorkAssignments": null,
+  "Type": 1,
+  "PlayId": -50208,
+  "FullName": "Maatch 1",
+  "ShortName": "X1",
+  "CompleteShortName": "G1X1",
+  "CompleteFullName": "Seeding Day - Crossovers Group 1 Maatch 1",
+  "Order": 19,
+  "Courts": [
+   {
+    "CourtId": -50352,
+    "Name": "PSVBA Fife 1",
+    "VideoLink": ""
+   }
+  ]
+ }
+]

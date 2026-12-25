@@ -1,0 +1,521 @@
+{
+ "Pool": {
+  "Teams": [
+   {
+    "TeamId": 34830,
+    "TeamName": "SEATTLE JRS 16",
+    "TeamCode": "g16stljr1ps",
+    "TeamText": "SEATTLE JRS 16 (PS) (41)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 6961,
+     "Name": "SEATTLE JRS"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "seattle jrs 16",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   },
+   {
+    "TeamId": 18153,
+    "TeamName": "NW Jrs. 16 Premier Black",
+    "TeamCode": "g16nwest3ps",
+    "TeamText": "NW Jrs. 16 Premier Black (PS) (44)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 1390,
+     "Name": "Northwest Juniors VBC"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "nw jrs. 16 premier black",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   },
+   {
+    "TeamId": 218477,
+    "TeamName": "Rainier U16 Cascade OMS",
+    "TeamCode": "g16rrvbc2ps",
+    "TeamText": "Rainier U16 Cascade OMS (PS) (45)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 21178,
+     "Name": "Rainier Volleyball Club"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "rainier u16 cascade oms",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   },
+   {
+    "TeamId": 72455,
+    "TeamName": "NW Jrs. 16 Premier Grey",
+    "TeamCode": "g16nwest4ps",
+    "TeamText": "NW Jrs. 16 Premier Grey (PS) (48)",
+    "MatchesWon": 0,
+    "MatchesLost": 0,
+    "MatchPercent": "NaN",
+    "SetsWon": 0,
+    "SetsLost": 0,
+    "SetPercent": "NaN",
+    "PointRatio": "NaN",
+    "FinishRank": null,
+    "OverallRank": null,
+    "FinishRankText": "",
+    "Club": {
+     "ClubId": 1390,
+     "Name": "Northwest Juniors VBC"
+    },
+    "Division": {
+     "DivisionId": 232921,
+     "Name": "16 Girls",
+     "TeamCount": 77,
+     "CodeAlias": "16 Girls",
+     "ColorHex": "#DFFF7F"
+    },
+    "SearchableTeamName": "nw jrs. 16 premier grey",
+    "BidIdentification": {
+     "BidStatus": 0,
+     "DivisionAlias": "None",
+     "DivisionId": 0
+    }
+   }
+  ],
+  "PlayType": 0,
+  "MatchDescription": "2 of 3 to 25(15)",
+  "Notes": "",
+  "Type": 0,
+  "PlayId": -50117,
+  "FullName": "Pool 1",
+  "ShortName": "P1",
+  "CompleteShortName": "G6P1",
+  "CompleteFullName": "Seeding Day - Pool Play Group 6 Pool 1",
+  "Order": 0,
+  "Courts": [
+   {
+    "CourtId": -50362,
+    "Name": "Sammamish 3",
+    "VideoLink": ""
+   }
+  ]
+ },
+ "Matches": [
+  {
+   "FirstTeamId": 34830,
+   "FirstTeamName": "SEATTLE JRS 16",
+   "FirstTeamWon": false,
+   "FirstTeamText": "SEATTLE JRS 16 (PS) (41)",
+   "SecondTeamId": 218477,
+   "SecondTeamName": "Rainier U16 Cascade OMS",
+   "SecondTeamWon": false,
+   "SecondTeamText": "Rainier U16 Cascade OMS (PS) (45)",
+   "MatchFullName": "Match 1",
+   "MatchShortName": "M1",
+   "HasScores": false,
+   "Sets": [
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": true
+    }
+   ],
+   "WorkTeamId": 18153,
+   "WorkTeamText": "NW Jrs. 16 Premier Black (PS) (44)",
+   "TypeOfOutcome": 0,
+   "FirstTeamWorkTeamCourtAssignmentFlag": 2,
+   "SecondTeamWorkTeamCourtAssignmentFlag": 0,
+   "VideoLink": null,
+   "MatchId": -50120,
+   "Court": {
+    "CourtId": -50362,
+    "Name": "Sammamish 3",
+    "VideoLink": ""
+   },
+   "ScheduledStartDateTime": "2027-01-03T09:00:00",
+   "ScheduledEndDateTime": "2027-01-03T09:59:59"
+  },
+  {
+   "FirstTeamId": 18153,
+   "FirstTeamName": "NW Jrs. 16 Premier Black",
+   "FirstTeamWon": false,
+   "FirstTeamText": "NW Jrs. 16 Premier Black (PS) (44)",
+   "SecondTeamId": 72455,
+   "SecondTeamName": "NW Jrs. 16 Premier Grey",
+   "SecondTeamWon": false,
+   "SecondTeamText": "NW Jrs. 16 Premier Grey (PS) (48)",
+   "MatchFullName": "Match 2",
+   "MatchShortName": "M2",
+   "HasScores": false,
+   "Sets": [
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": true
+    }
+   ],
+   "WorkTeamId": 34830,
+   "WorkTeamText": "SEATTLE JRS 16 (PS) (41)",
+   "TypeOfOutcome": 0,
+   "FirstTeamWorkTeamCourtAssignmentFlag": 1,
+   "SecondTeamWorkTeamCourtAssignmentFlag": 0,
+   "VideoLink": null,
+   "MatchId": -50121,
+   "Court": {
+    "CourtId": -50362,
+    "Name": "Sammamish 3",
+    "VideoLink": ""
+   },
+   "ScheduledStartDateTime": "2027-01-03T10:00:00",
+   "ScheduledEndDateTime": "2027-01-03T10:59:59"
+  },
+  {
+   "FirstTeamId": 34830,
+   "FirstTeamName": "SEATTLE JRS 16",
+   "FirstTeamWon": false,
+   "FirstTeamText": "SEATTLE JRS 16 (PS) (41)",
+   "SecondTeamId": 72455,
+   "SecondTeamName": "NW Jrs. 16 Premier Grey",
+   "SecondTeamWon": false,
+   "SecondTeamText": "NW Jrs. 16 Premier Grey (PS) (48)",
+   "MatchFullName": "Match 3",
+   "MatchShortName": "M3",
+   "HasScores": false,
+   "Sets": [
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": true
+    }
+   ],
+   "WorkTeamId": 218477,
+   "WorkTeamText": "Rainier U16 Cascade OMS (PS) (45)",
+   "TypeOfOutcome": 0,
+   "FirstTeamWorkTeamCourtAssignmentFlag": 3,
+   "SecondTeamWorkTeamCourtAssignmentFlag": 0,
+   "VideoLink": null,
+   "MatchId": -50122,
+   "Court": {
+    "CourtId": -50362,
+    "Name": "Sammamish 3",
+    "VideoLink": ""
+   },
+   "ScheduledStartDateTime": "2027-01-03T11:00:00",
+   "ScheduledEndDateTime": "2027-01-03T11:59:59"
+  },
+  {
+   "FirstTeamId": 18153,
+   "FirstTeamName": "NW Jrs. 16 Premier Black",
+   "FirstTeamWon": false,
+   "FirstTeamText": "NW Jrs. 16 Premier Black (PS) (44)",
+   "SecondTeamId": 218477,
+   "SecondTeamName": "Rainier U16 Cascade OMS",
+   "SecondTeamWon": false,
+   "SecondTeamText": "Rainier U16 Cascade OMS (PS) (45)",
+   "MatchFullName": "Match 4",
+   "MatchShortName": "M4",
+   "HasScores": false,
+   "Sets": [
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": true
+    }
+   ],
+   "WorkTeamId": 34830,
+   "WorkTeamText": "SEATTLE JRS 16 (PS) (41)",
+   "TypeOfOutcome": 0,
+   "FirstTeamWorkTeamCourtAssignmentFlag": 2,
+   "SecondTeamWorkTeamCourtAssignmentFlag": 1,
+   "VideoLink": null,
+   "MatchId": -50123,
+   "Court": {
+    "CourtId": -50362,
+    "Name": "Sammamish 3",
+    "VideoLink": ""
+   },
+   "ScheduledStartDateTime": "2027-01-03T12:00:00",
+   "ScheduledEndDateTime": "2027-01-03T12:59:59"
+  },
+  {
+   "FirstTeamId": 218477,
+   "FirstTeamName": "Rainier U16 Cascade OMS",
+   "FirstTeamWon": false,
+   "FirstTeamText": "Rainier U16 Cascade OMS (PS) (45)",
+   "SecondTeamId": 72455,
+   "SecondTeamName": "NW Jrs. 16 Premier Grey",
+   "SecondTeamWon": false,
+   "SecondTeamText": "NW Jrs. 16 Premier Grey (PS) (48)",
+   "MatchFullName": "Match 5",
+   "MatchShortName": "M5",
+   "HasScores": false,
+   "Sets": [
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": true
+    }
+   ],
+   "WorkTeamId": 18153,
+   "WorkTeamText": "NW Jrs. 16 Premier Black (PS) (44)",
+   "TypeOfOutcome": 0,
+   "FirstTeamWorkTeamCourtAssignmentFlag": 0,
+   "SecondTeamWorkTeamCourtAssignmentFlag": 2,
+   "VideoLink": null,
+   "MatchId": -50124,
+   "Court": {
+    "CourtId": -50362,
+    "Name": "Sammamish 3",
+    "VideoLink": ""
+   },
+   "ScheduledStartDateTime": "2027-01-03T13:00:00",
+   "ScheduledEndDateTime": "2027-01-03T13:59:59"
+  },
+  {
+   "FirstTeamId": 34830,
+   "FirstTeamName": "SEATTLE JRS 16",
+   "FirstTeamWon": false,
+   "FirstTeamText": "SEATTLE JRS 16 (PS) (41)",
+   "SecondTeamId": 18153,
+   "SecondTeamName": "NW Jrs. 16 Premier Black",
+   "SecondTeamWon": false,
+   "SecondTeamText": "NW Jrs. 16 Premier Black (PS) (44)",
+   "MatchFullName": "Match 6",
+   "MatchShortName": "M6",
+   "HasScores": false,
+   "Sets": [
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": false
+    },
+    {
+     "FirstTeamScore": null,
+     "SecondTeamScore": null,
+     "ScoreText": "",
+     "IsDecidingSet": true
+    }
+   ],
+   "WorkTeamId": 72455,
+   "WorkTeamText": "NW Jrs. 16 Premier Grey (PS) (48)",
+   "TypeOfOutcome": 0,
+   "FirstTeamWorkTeamCourtAssignmentFlag": 0,
+   "SecondTeamWorkTeamCourtAssignmentFlag": 1,
+   "VideoLink": null,
+   "MatchId": -50125,
+   "Court": {
+    "CourtId": -50362,
+    "Name": "Sammamish 3",
+    "VideoLink": ""
+   },
+   "ScheduledStartDateTime": "2027-01-03T14:00:00",
+   "ScheduledEndDateTime": "2027-01-03T14:59:59"
+  }
+ ],
+ "FutureRoundMatches": [
+  {
+   "RankText": "1 - 1st-G6P1",
+   "Match": null,
+   "WorkMatch": null,
+   "Play": null,
+   "WorkTeamAssignmentDecided": true,
+   "NextPendingReseed": false
+  },
+  {
+   "RankText": "2 - 2nd-G6P1",
+   "Match": {
+    "MatchId": -50303,
+    "Court": {
+     "CourtId": -50363,
+     "Name": "Sammamish 4",
+     "VideoLink": ""
+    },
+    "ScheduledStartDateTime": "2027-01-03T15:00:00",
+    "ScheduledEndDateTime": "2027-01-03T15:59:59"
+   },
+   "WorkMatch": null,
+   "Play": {
+    "Type": 1,
+    "PlayId": -50292,
+    "FullName": "Match 2",
+    "ShortName": "X2",
+    "CompleteShortName": "G6X2",
+    "CompleteFullName": "Seeding Day - Crossovers Group 6 Match 2",
+    "Order": 0,
+    "Courts": [
+     {
+      "CourtId": -50363,
+      "Name": "Sammamish 4",
+      "VideoLink": ""
+     }
+    ]
+   },
+   "WorkTeamAssignmentDecided": true,
+   "NextPendingReseed": false
+  },
+  {
+   "RankText": "3 - 3rd-G6P1",
+   "Match": {
+    "MatchId": -50302,
+    "Court": {
+     "CourtId": -50362,
+     "Name": "Sammamish 3",
+     "VideoLink": ""
+    },
+    "ScheduledStartDateTime": "2027-01-03T15:00:00",
+    "ScheduledEndDateTime": "2027-01-03T15:59:59"
+   },
+   "WorkMatch": null,
+   "Play": {
+    "Type": 1,
+    "PlayId": -50288,
+    "FullName": "Match 1",
+    "ShortName": "X1",
+    "CompleteShortName": "G6X1",
+    "CompleteFullName": "Seeding Day - Crossovers Group 6 Match 1",
+    "Order": 0,
+    "Courts": [
+     {
+      "CourtId": -50362,
+      "Name": "Sammamish 3",
+      "VideoLink": ""
+     }
+    ]
+   },
+   "WorkTeamAssignmentDecided": true,
+   "NextPendingReseed": false
+  },
+  {
+   "RankText": "4 - 4th-G6P1",
+   "Match": null,
+   "WorkMatch": null,
+   "Play": null,
+   "WorkTeamAssignmentDecided": true,
+   "NextPendingReseed": false
+  }
+ ]
+}

@@ -1,4 +1,7 @@
 import type {
+  AesApplied,
+  AesLook,
+  AesPlan,
   AuthStatusDto,
   AutoCutsResultDto,
   ClipDto,
@@ -459,6 +462,28 @@ export const api = {
   },
   async deleteClubLogo(id: string): Promise<ClubDto> {
     return fetchJson<ClubDto>(`/clubs/${enc(id)}/logo`, { method: "DELETE" });
+  },
+  async aesLook(team: string, url: string, division?: number | null): Promise<AesLook> {
+    return fetchJson<AesLook>(`/teams/${enc(team)}/aes/look`, { method: "POST", body: JSON.stringify({ url, division: division ?? null }) });
+  },
+  async aesPreview(team: string, url: string, division: number, aesTeam: number): Promise<AesPlan> {
+    return fetchJson<AesPlan>(`/teams/${enc(team)}/aes/preview`, {
+      method: "POST",
+      body: JSON.stringify({ url, division, aes_team: aesTeam }),
+    });
+  },
+  async aesImport(
+    team: string,
+    url: string,
+    division: number,
+    aesTeam: number,
+    clubs: Record<string, string | null>,
+    skip: string[],
+  ): Promise<AesApplied> {
+    return fetchJson<AesApplied>(`/teams/${enc(team)}/aes/import`, {
+      method: "POST",
+      body: JSON.stringify({ url, division, aes_team: aesTeam, clubs, skip }),
+    });
   },
   async lookupClub(name: string, hint: string): Promise<LookupResult> {
     return fetchJson<LookupResult>("/club-lookup", { method: "POST", body: JSON.stringify({ name, hint }) });

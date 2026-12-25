@@ -132,6 +132,12 @@ class Match:
     # played (in VME, on the site, or from the phone - library/schedule.py),
     # so everyone can see what is coming up and when.
     start_time: Optional[str] = None
+    # Where it is played, as the event names it ("Court 7"); None when
+    # unknown. From a schedule import (library/aes_import.py).
+    court: Optional[str] = None
+    # Where an imported match came from, so importing again updates it
+    # rather than adding it twice: {"aes": {"event": ..., "match": ...}}.
+    source: Optional[dict] = None
     schema_version: int = SCHEMA_VERSION
 
     # ---- Clip operations -------------------------------------------------
@@ -540,6 +546,9 @@ class Match:
             "playhead_frame": self.playhead_frame,
             "sides_swapped": self.sides_swapped,
             "start_time": self.start_time,
+            # Only when set, so a match never imported keeps the file it had.
+            **({"court": self.court} if self.court else {}),
+            **({"source": self.source} if self.source else {}),
         }
 
     @classmethod
@@ -559,6 +568,8 @@ class Match:
             playhead_frame=int(data.get("playhead_frame") or 0),
             sides_swapped=bool(data.get("sides_swapped", False)),
             start_time=data.get("start_time") or None,
+            court=data.get("court") or None,
+            source=data.get("source") if isinstance(data.get("source"), dict) else None,
             schema_version=int(data.get("schema_version", SCHEMA_VERSION)),
         )
         m._sort_events()

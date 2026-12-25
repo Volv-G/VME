@@ -1644,3 +1644,8 @@ label {
 .logo-editor-result { display: flex; align-items: center; gap: 8px; }
 .logo-editor-result-img { width: 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--border); overflow: hidden; flex: 0 0 auto; }
 .logo-editor-result-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* AesImportDialog: the preview. */
+.aes-plan { width: 100%; border-collapse: collapse; font-size: 13px; }
+.aes-plan th, .aes-plan td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+.aes-plan tr.muted td { opacity: .6; }

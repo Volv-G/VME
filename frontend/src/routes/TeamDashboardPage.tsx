@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { RosterDto, TournamentSummary, UpcomingMatchDto } from "../types/api";
 import { Modal } from "../components/Modal";
+import { AesImportDialog } from "../components/AesImportDialog";
 import { StatsButton } from "../components/StatsButton";
 import { SitePublishButton } from "../components/SitePublishButton";
 import { TeamRenderQueue } from "../components/TeamRenderQueue";
@@ -19,6 +20,7 @@ export function TeamDashboardPage() {
   const [upcoming, setUpcoming] = useState<UpcomingMatchDto[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   // New-tournament form. `name` is the folder slug (URL identifier);
   // `abbreviation` and `full_name` are optional display strings written
   // to the tournament.json sidecar - they back the {tournament_abbr}
@@ -141,7 +143,10 @@ export function TeamDashboardPage() {
       <div className="card">
         <div className="card-header">
           <h2>Tournaments</h2>
-          <button className="primary" onClick={() => setCreating(true)}>+ New tournament</button>
+          <span className="toolbar">
+            <button onClick={() => setImporting(true)}>Import from AES…</button>
+            <button className="primary" onClick={() => setCreating(true)}>+ New tournament</button>
+          </span>
         </div>
 
         {tournaments.length === 0 && (
@@ -194,6 +199,8 @@ export function TeamDashboardPage() {
           media server, and the roster.
         </p>
       </div>
+
+      <AesImportDialog team={team} open={importing} onClose={() => setImporting(false)} onImported={() => void load()} />
 
       <Modal
         open={creating}

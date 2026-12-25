@@ -83,6 +83,20 @@ def upcoming(team: str, *, today: Optional[dt.date] = None) -> list[dict[str, An
     return out
 
 
+def find_tournament(team: str, typed: str) -> Optional[str]:
+    """The existing tournament folder a typed name means - by folder or
+    display name, ignoring case and spacing - or None. Creates nothing."""
+    def key(s: str) -> str:
+        return " ".join(s.replace("_", " ").casefold().split())
+
+    typed = (typed or "").strip()
+    for d in paths.iter_tournament_dirs(team):
+        info = scanner.load_tournament_info(team, d.name)
+        if key(typed) in {key(d.name), key(info.full_name or ""), key(info.abbreviation or "")}:
+            return d.name
+    return None
+
+
 def _tournament(team: str, typed: str) -> str:
     """The tournament folder for a name typed on the site or the phone:
     an existing one when it matches by folder or display name (ignoring
@@ -90,14 +104,9 @@ def _tournament(team: str, typed: str) -> str:
     typed = (typed or "").strip()
     if not typed:
         raise ValueError("Tournament is required")
-
-    def key(s: str) -> str:
-        return " ".join(s.replace("_", " ").casefold().split())
-
-    for d in paths.iter_tournament_dirs(team):
-        info = scanner.load_tournament_info(team, d.name)
-        if key(typed) in {key(d.name), key(info.full_name or ""), key(info.abbreviation or "")}:
-            return d.name
+    found = find_tournament(team, typed)
+    if found:
+        return found
     folder = paths.safe_segment(typed)
     scanner.create_tournament(team, folder)
     if folder != typed:

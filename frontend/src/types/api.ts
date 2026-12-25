@@ -269,6 +269,46 @@ export interface LookupCandidate {
   page: string | null;
 }
 
+/** Importing a schedule from an AES event (api/aes_import.py). */
+export interface AesLook {
+  event: { key: string; name: string };
+  divisions: { id: number; name: string }[];
+  division: number | null;
+  teams: { id: number; name: string; club: string | null }[];
+  suggested_team: number | null;
+}
+
+export interface AesEventMatch {
+  id: string;
+  date: string;
+  time: string | null;
+  court: string | null;
+  opponent: string;
+  opponent_club: string | null;
+  pool: string | null;
+}
+
+export interface AesPlan {
+  team: string;
+  event: { key: string; name: string };
+  tournament: string;
+  tournament_exists: boolean;
+  matches: {
+    match: AesEventMatch;
+    action: "new" | "update" | "same" | "played";
+    key: string | null;
+    changes: string[];
+    club: string | null;
+  }[];
+  clubs: { name: string; club_id: string | null; club_name: string | null; score: number }[];
+}
+
+export interface AesApplied {
+  added: string[];
+  updated: string[];
+  clubs_created: string[];
+}
+
 export interface LookupResult {
   query: string;
   candidates: LookupCandidate[];

@@ -1,0 +1,47 @@
+{
+ "Key": "PTAwMDAwNDgwMTM90",
+ "EventId": 48013,
+ "Name": "PSR 2027 Girls Power League  (U16's Division)",
+ "StartDate": "2027-01-03T00:00:00",
+ "EndDate": "2027-03-14T23:59:59.9999999",
+ "Location": "Various Facilities in Puget Sound Region",
+ "CustomEventType": null,
+ "IsOver": false,
+ "Clubs": [
+  {
+   "ClubId": 31180,
+   "Name": "253 Elite VBC"
+  },
+  {
+   "ClubId": 32676,
+   "Name": "3N1 Family Volleyball Club"
+  },
+  {
+   "ClubId": 1188,
+   "Name": "All Out Volleyball Club"
+  },
+  {
+   "ClubId": 23038,
+   "Name": "Apex NW Volleyball Club"
+  },
+  {
+   "ClubId": 34128,
+   "Name": "Bainbridge Island Volleyball Club"
+  }
+ ],
+ "Divisions": [
+  {
+   "IsFinished": false,
+   "DivisionId": 232921,
+   "Name": "16 Girls",
+   "TeamCount": 77,
+   "CodeAlias": "16 Girls",
+   "ColorHex": "#DFFF7F"
+  }
+ ],
+ "HasNotes": false,
+ "HasFlowCharts": false,
+ "IsUsavQualifierEvent": false,
+ "BallerTvIntegrationEnabled": false,
+ "SePlayIntegrationEnabled": false
+}
